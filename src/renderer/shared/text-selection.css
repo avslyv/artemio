@@ -1,0 +1,14 @@
+:root,
+dialog {
+  user-select: none;
+}
+
+input:is(:not([type]), [type="text"], [type="search"], [type="url"], [type="password"]),
+textarea {
+  user-select: text;
+}
+
+/* Chromium can paint the placeholder during a selection across the page. */
+:placeholder-shown::selection {
+  background-color: transparent;
+}

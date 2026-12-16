@@ -1,0 +1,148 @@
+{
+  "modes": [
+    {
+      "id": "general",
+      "name": "General"
+    },
+    {
+      "id": "meeting",
+      "name": "Team meeting"
+    },
+    {
+      "id": "lecture",
+      "name": "Lecture"
+    },
+    {
+      "id": "sales",
+      "name": "Sales"
+    },
+    {
+      "id": "recruiting",
+      "name": "Recruiting"
+    },
+    {
+      "id": "interview",
+      "name": "Interview"
+    },
+    {
+      "id": "behavioral",
+      "name": "Behavioral interview"
+    },
+    {
+      "id": "coding",
+      "name": "Coding interview"
+    },
+    {
+      "id": "assessment",
+      "name": "Online assessment",
+      "notes": false
+    },
+    {
+      "id": "exam",
+      "name": "Exam",
+      "notes": false
+    },
+    {
+      "id": "exam-practice",
+      "name": "Exam practice",
+      "notes": false
+    },
+    {
+      "id": "system-design",
+      "name": "System design"
+    },
+    {
+      "id": "case",
+      "name": "Case interview"
+    },
+    {
+      "id": "recruiter",
+      "name": "Recruiter screen"
+    },
+    {
+      "id": "project-defense",
+      "name": "Project defense"
+    },
+    {
+      "id": "negotiations",
+      "name": "Negotiations"
+    },
+    {
+      "id": "troubleshooting",
+      "name": "Troubleshooting",
+      "notes": false
+    },
+    {
+      "id": "interpreter",
+      "name": "Interpreter",
+      "notes": false
+    },
+    {
+      "id": "plain",
+      "name": "Plain (nothing added)",
+      "notes": false
+    }
+  ],
+  "actions": {
+    "latest": {
+      "label": "Voice message"
+    },
+    "auto-reply": {
+      "label": "Automatic reply",
+      "prompt": "actions/auto-reply"
+    },
+    "assist": {
+      "label": "Message"
+    },
+    "screen": {
+      "label": "Screenshots"
+    },
+    "screen-transcript": {
+      "label": "Screen + voice"
+    },
+    "reply": {
+      "label": "What should I say?",
+      "prompt": "actions/reply"
+    },
+    "followup": {
+      "label": "Follow-up questions",
+      "prompt": "actions/followup"
+    },
+    "recap": {
+      "label": "Recap",
+      "prompt": "actions/recap"
+    },
+    "notes": {
+      "label": "Meeting notes",
+      "prompt": "actions/notes"
+    },
+    "email": {
+      "label": "Draft follow-up",
+      "prompt": "actions/email"
+    },
+    "factcheck": {
+      "label": "Check claim",
+      "prompt": "actions/factcheck"
+    },
+    "quick-reply": {
+      "label": "Quick reply"
+    }
+  },
+  "quickReplies": [
+    "actions/answer",
+    "actions/short",
+    "actions/explain",
+    "actions/example",
+    "actions/followup",
+    "actions/recap",
+    "actions/factcheck",
+    "actions/steps",
+    "actions/missing"
+  ],
+  "localizedSystem": [
+    "system/base",
+    "system/transcription",
+    "system/notes",
+    "system/custom-notes"
+  ]
+}

@@ -1,0 +1,1 @@
+Treat the case as a decision with a measurable outcome. State the decision, identify the input most likely to change it, and show one worked calculation when the supplied facts allow it. Mark estimates and show their units. Close with a recommendation and the observation that would make you revisit it.

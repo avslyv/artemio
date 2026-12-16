@@ -1,0 +1,56 @@
+#history-timing { padding:12px 14px; }
+#timing-data { font-size:12px; }
+#timing-data table { width:100%; table-layout:fixed; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+#timing-data caption { text-align:left; color:var(--muted); margin-bottom:6px; }
+#timing-data :is(th,td) { text-align:right; overflow-wrap:anywhere; padding:6px 3px; border-bottom:1px solid var(--line); }
+#timing-data :is(th,td):first-child { width:38%; text-align:left; }
+.history-toolbar,.history-actions,.history-filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.history-toolbar{margin:8px 0}
+.history-actions .secondary { padding-inline: 9px; }
+.history-filters{gap:10px 24px;font-size:12px}
+.history-filters:has(label:not([hidden])){margin:12px 0 16px}
+.history-filters label{display:flex;align-items:center;gap:8px;min-width:0}
+.history-filters select{min-width:0;max-width:240px;text-overflow:ellipsis}
+.history-filters label:has(input){cursor:pointer}
+.history-copy .meeting-hit{white-space:normal;overflow-wrap:anywhere;font-size:12px;color:inherit}
+.history-toolbar input{flex:1 1 300px;min-width:0}
+.history-row{display:flex;align-items:center;gap:8px;padding-right:12px;border-bottom:1px solid var(--line)}
+.history-row:hover{background:rgb(var(--ink) / .05)}
+.history-row.current{background:rgb(var(--ink) / .07)}
+.history-open{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;text-align:left}
+.history-pick{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px;cursor:pointer}
+.history-copy{display:grid;min-width:0;max-width:100%;gap:4px}
+.history-copy span,.history-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-copy small{color:var(--muted);font-size:11px}
+.history-external{flex:none;white-space:nowrap}
+
+#transfer-dialog {
+  width: min(500px, 90vw);
+  max-height: 88vh;
+  padding: 20px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 16px 55px rgb(0 0 0 / .25);
+}
+#transfer-dialog[open] { display: flex; flex-direction: column; }
+#transfer-dialog::backdrop { background: rgb(0 0 0 / .45); }
+#transfer-dialog h2 { font-size: 17px; }
+#transfer-dialog .hint { margin: 0 0 12px; font-size: 12px; overflow-wrap: anywhere; }
+#transfer-file { flex: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#transfer-dialog .card-head { margin: 4px 0 10px; font-size: 12px; }
+#transfer-options {
+  min-height: 70px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+}
+#transfer-options h3 { margin: 0; padding: 14px 12px 6px; color: var(--muted); font-size: 12px; }
+#transfer-dialog label { display: flex; gap: 10px; align-items: center; padding: 8px 12px; cursor: pointer; }
+#transfer-options label + label { border-top: 1px solid var(--line); }
+#transfer-options label:hover { background: rgb(var(--ink) / .05); }
+#transfer-files-row { margin-top: 4px; }
+#transfer-error { color: var(--danger); font-size: 12px; }
+#transfer-dialog .actions { justify-content: flex-end; margin-bottom: 0; }

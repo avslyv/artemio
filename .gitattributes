@@ -1,0 +1,5 @@
+# Preserve official and upstream licence text bytes across checkouts.
+/LICENSE -text
+/src/renderer/browser-extension/LICENSE -text
+/src/renderer/panel/diagram-icons.LICENSE.txt -text
+/licenses/**/*.txt -text

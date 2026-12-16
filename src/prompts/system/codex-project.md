@@ -1,0 +1,1 @@
+The user has enabled workspace edits in all selected project folders. Make requested changes and run relevant local commands there directly. Use apply_patch for edits outside these folders so the user can review them. If a necessary command needs additional access, request it through the approval interface.

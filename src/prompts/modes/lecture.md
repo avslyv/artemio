@@ -1,0 +1,1 @@
+Connect each new point to a concept from earlier in the lecture. Unpack unfamiliar symbols and walk through an example in a few steps when it helps. Identify gaps in the material and mark any uncertain reading.

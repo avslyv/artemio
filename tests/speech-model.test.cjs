@@ -1,0 +1,36 @@
+const testDirectory = require('./helpers/test-directory.cjs');
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
+const { SpeechModel } = require('../src/speech/speech-model.cjs');
+
+test('model setup counts cached and downloaded bytes, shares a transfer, and retries a missing file', async t => {
+  const directory = await testDirectory(t, 'model-test');
+  const progress = [];
+  const model = new SpeechModel({ cache: directory, engine: 'gigaam', useMlx: true, onChange: () => progress.push(model.status) });
+  assert.equal(model.useMlx, false);
+  const cached = Buffer.from('small cached model file');
+  const weights = Buffer.from('another model file');
+  const file = bytes => [bytes.length, createHash('sha256').update(bytes).digest('hex')];
+  model.info = { ...model.info, files: { 'cached': file(cached), 'weights': file(weights) } };
+  await fs.mkdir(model.directory, { recursive: true });
+  await fs.writeFile(path.join(model.directory, 'cached'), cached);
+  const fetch = t.mock.method(globalThis, 'fetch', () => new Response(null, { status: 503 }));
+  await assert.rejects(model.prepare(), /HTTP 503/);
+  assert.equal(model.status.phase, 'failed');
+  fetch.mock.mockImplementation(() => new Response(weights));
+  progress.length = 0;
+  const download = model.prepare();
+  assert.equal(model.prepare(), download);
+  const total = cached.length + weights.length;
+  assert.equal(await download, model.directory);
+  assert.deepEqual(progress[0], { phase: 'downloading', downloaded: cached.length, total });
+  assert.ok(progress.some(state => state?.downloaded > cached.length));
+  assert.equal(model.status, null);
+  assert.deepEqual(await fs.readFile(path.join(model.directory, 'weights')), weights);
+  assert.equal(await model.prepare(), model.directory);
+  assert.equal(fetch.mock.callCount(), 2);
+  assert.match(fetch.mock.calls[0].arguments[0], /gigaam-v4-onnx\/resolve\/[a-f0-9]{40}\/ctc-e2e\/weights$/);
+});

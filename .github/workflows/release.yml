@@ -1,0 +1,222 @@
+name: Draft release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: draft-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: github.event.created && !github.event.deleted
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      commit: ${{ steps.check.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Match the tag to both manifests
+        id: check
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(jq -er '.version' package.json)
+          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ || "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Use a vX.Y.Z tag matching package.json"
+            exit 1
+          fi
+          jq -e --arg v "$version" '.version == $v and .packages[""].version == $v' package-lock.json >/dev/null || {
+            echo "::error::Update both versions in package-lock.json"
+            exit 1
+          }
+          commit=$(git rev-parse HEAD)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+  tests:
+    needs: version
+    uses: ./.github/workflows/test.yml
+
+  build:
+    needs: [version, tests]
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: darwin-arm64, runner: macos-15, arch: arm64 }
+          - { target: windows-x64-setup, runner: windows-2025, arch: x64 }
+          - { target: windows-x64, runner: windows-2025, arch: x64 }
+          - { target: windows-arm64, runner: windows-2025, arch: arm64 }
+          - { target: linux-x64, runner: ubuntu-24.04, arch: x64 }
+          - { target: linux-arm64, runner: ubuntu-24.04, arch: arm64 }
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      ARCH: ${{ matrix.arch }}
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      ONNXRUNTIME_NODE_INSTALL: skip
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
+
+      - name: Set up standalone Python tooling
+        if: runner.os == 'macOS'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.13'
+          enable-cache: false
+      - name: Build and verify the macOS app and extract its source archive
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          uv venv --managed-python --python 3.12 --seed .venv
+          make deps-python signing
+          # Let codesign use only this runner's temporary self-signed identity without a GUI.
+          signing="$HOME/Library/Application Support/Artёmio Signing"
+          password=$(cat "$signing/password")
+          echo "::add-mask::$password"
+          security unlock-keychain -p "$password" "$signing/signing.keychain-db"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$signing/signing.keychain-db" >/dev/null
+          unset password
+          make build
+          apps=(.build/package/*-darwin-arm64/*.app)
+          test "${#apps[@]}" = 1
+          app="${apps[0]}"
+          mkdir dist
+          ditto -c -k --keepParent --norsrc --noextattr --noqtn --noacl "$app" "dist/artemio-$VERSION-darwin-arm64.zip"
+          cp "$app/Contents/Resources/app/artemio-$VERSION-source.zip" dist/
+          unzip -tq "dist/artemio-$VERSION-source.zip"
+
+      - name: Set up .NET for the Windows capture helper
+        if: runner.os == 'Windows'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '9.0.x'
+      - name: Prepare NSIS
+        if: matrix.target == 'windows-x64-setup'
+        shell: pwsh
+        run: |
+          $nsis = Join-Path ${env:ProgramFiles(x86)} 'NSIS'
+          $compiler = Join-Path $nsis 'makensis.exe'
+          if (!(Test-Path $compiler)) {
+            choco install nsis --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          if (!(Test-Path $compiler)) { throw "Missing $compiler" }
+          Add-Content -Path $env:GITHUB_PATH -Value $nsis
+      - name: Build the Windows installer
+        if: matrix.target == 'windows-x64-setup'
+        shell: bash
+        run: |
+          npm run build:windows:installer
+          mkdir dist
+          mv ".build/windows/artemio-$VERSION-windows-x64-setup.exe" dist/
+      - name: Build the Windows portable archive
+        if: runner.os == 'Windows' && matrix.target != 'windows-x64-setup'
+        shell: bash
+        run: |
+          npm run build:windows -- "$ARCH"
+          mkdir dist
+          mv ".build/windows/artemio-$VERSION-windows-$ARCH.zip" dist/
+
+      - name: Build the Linux archive and Debian package
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          npm run build:linux -- "$ARCH" --deb
+          mkdir dist
+          mv ".build/linux/artemio-$VERSION-linux-$ARCH.tar.gz" ".build/linux/artemio_${VERSION}_"*.deb dist/
+      - name: Save only the release files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-${{ matrix.target }}
+          path: dist/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  draft:
+    needs: [version, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      # No source checkout or execution of downloaded files in the job with write access.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: dist
+      - name: Verify the nine files and generate SHA256SUMS
+        shell: bash
+        working-directory: dist
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          files=(
+            "artemio-$VERSION-darwin-arm64.zip"
+            "artemio-$VERSION-windows-x64-setup.exe"
+            "artemio-$VERSION-windows-x64.zip"
+            "artemio-$VERSION-windows-arm64.zip"
+            "artemio_${VERSION}_amd64.deb"
+            "artemio_${VERSION}_arm64.deb"
+            "artemio-$VERSION-linux-x64.tar.gz"
+            "artemio-$VERSION-linux-arm64.tar.gz"
+            "artemio-$VERSION-source.zip"
+          )
+          for file in "${files[@]}"; do
+            if [[ ! -f "$file" || ! -s "$file" || -L "$file" ]]; then
+              echo "::error::Missing or invalid asset $file"
+              exit 1
+            fi
+          done
+          shopt -s dotglob
+          entries=(*)
+          test "${#entries[@]}" = "${#files[@]}"
+          sha256sum -- "${files[@]}" > SHA256SUMS
+          sha256sum --check SHA256SUMS
+      - name: Create a draft and verify all ten attachments
+        shell: bash
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ needs.version.outputs.commit }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          tag="$GITHUB_REF_NAME"
+          if [[ "$(gh api "$repo/commits/tags/$tag" --jq .sha)" != "$COMMIT" ]]; then
+            echo "::error::The tag changed during the build"
+            exit 1
+          fi
+          releases() {
+            gh api --paginate "$repo/releases?per_page=100" | jq --arg tag "$tag" '.[] | select(.tag_name == $tag)'
+          }
+          existing=$(releases)
+          if [[ -n "$existing" ]]; then
+            echo "::error::A draft or release already exists for $tag. Review it in Releases."
+            exit 1
+          fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+            --title "Artёmio $tag" --generate-notes ./*
+          release=$(releases)
+          jq -e '.draft and (.assets | length == 10) and all(.assets[]; .state == "uploaded")' <<< "$release" >/dev/null
+          diff -u <(printf '%s\n' * | sort) <(jq -r '.assets[].name' <<< "$release" | sort)

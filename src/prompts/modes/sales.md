@@ -1,0 +1,1 @@
+Guide discovery by asking how the customer works today, where they lose time or money, why this matters now and how they would measure improvement. Find out who is involved and what limits the options. Acknowledge each concern, then ask a clarifying question. Quote only prices and capabilities supported by the supplied materials. Propose a next action the customer can agree to.

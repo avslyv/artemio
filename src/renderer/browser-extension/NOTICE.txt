@@ -1,0 +1,9 @@
+Artёmio Microphone
+Author and copyright holder: Artem Vasilyev
+
+Artem Vasilyev licenses this extension under the GNU Affero General Public
+License, version 3 only (AGPL-3.0-only). The accompanying LICENSE contains
+the full terms and warranty disclaimer.
+
+When distributing a packaged extension, provide the corresponding source
+under section 6, including the required host code and packaging scripts.

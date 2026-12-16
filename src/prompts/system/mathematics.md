@@ -1,0 +1,1 @@
+When the response includes mathematical notation, use LaTeX with \(...\) for inline formulas and \[...\] for display formulas. Use display formulas for long equations, matrices and aligned derivations. Use code formatting for formulas only when the user asks for LaTeX source.

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <title>Artёmio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="panel.css">
+  <link rel="stylesheet" href="assistant-wave.css">
+  <link rel="stylesheet" href="quick-settings.css">
+  <link rel="stylesheet" href="diagram.css">
+  <link rel="stylesheet" href="../shared/select.css">
+  <link rel="stylesheet" href="../../../node_modules/katex/dist/katex.min.css">
+</head>
+<body>
+<header class="commandbar">
+  <button id="session-toggle" type="button" class="command-button">
+    <svg id="session-play" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg>
+    <svg focusable="false" id="session-stop" aria-hidden="true" viewBox="-12 -12 24 24" hidden>
+      <rect x="-5" y="-5" width="10" height="10" rx="2"/>
+    </svg>
+    <span data-i18n>Start session</span>
+  </button>
+  <button id="input-status" aria-label="Check audio" data-i18n-attrs="aria-label" type="button" aria-haspopup="dialog" class="command-button">
+    <span id="mic-ready"></span><span id="pc-ready"></span>
+  </button>
+  <div class="session-signal" id="session-signal" role="status" hidden><meter id="session-meter" min="0" max="1" value="0" aria-label="Audio input level" data-i18n-attrs="aria-label"></meter></div>
+  <div class="command-actions">
+    <button id="command-send" class="command-button" type="submit" form="ask-form" disabled><span data-i18n>Send</span><kbd id="send-key" aria-hidden="true"></kbd></button>
+    <button id="command-stop" class="command-button" type="button" hidden><span data-i18n>Stop answer</span></button>
+    <button id="screen" class="command-button" type="button"><span data-i18n>Attach screenshot</span><kbd id="screen-key" aria-hidden="true"></kbd></button>
+  </div>
+  <button id="quick-toggle" aria-label="Quick settings" data-i18n-attrs="aria-label" type="button" class="command-button" aria-expanded="false" aria-controls="quick-settings">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="17" r="2" fill="currentColor"/></svg><span data-i18n>Quick settings</span>
+  </button>
+  <button id="open-dashboard" type="button" class="command-button" title="Open Dashboard" aria-label="Open Dashboard" data-i18n-attrs="title,aria-label">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-6h4v6"/></svg>
+  </button>
+</header>
+<section id="quick-settings" aria-labelledby="quick-settings-title" hidden>
+  <div class="quick-head">
+    <h2 id="quick-settings-title" data-i18n>Quick settings</h2>
+    <button type="button" id="quick-full-settings" class="quiet">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M10.7 2.5h2.6l.4 2.5 2.1.8 2-1.5 1.9 1.9-1.5 2 .8 2.1 2.5.4v2.6l-2.5.4-.8 2.1 1.5 2-1.9 1.9-2-1.5-2.1.8-.4 2.5h-2.6l-.4-2.5-2.1-.8-2 1.5-1.9-1.9 1.5-2-.8-2.1-2.5-.4v-2.6l2.5-.4.8-2.1-1.5-2 1.9-1.9 2 1.5 2.1-.8Z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+      <span data-i18n>All settings</span>
+    </button>
+    <button type="button" id="quick-close" aria-label="Close quick settings" data-i18n-attrs="aria-label">×</button>
+  </div>
+  <button type="button" id="quick-shortcuts" class="quick-row quick-action">
+    <span data-i18n>Keyboard shortcuts</span>
+    <svg aria-hidden="true" viewBox="0 0 12 12"><path d="m4 2 4 4-4 4"/></svg>
+  </button>
+  <label class="quick-row"><span data-i18n>Preview before sending</span><input id="quick-preview" type="checkbox"></label>
+  <button id="audio-check-open" class="quick-row quick-action" type="button" aria-haspopup="dialog" disabled data-i18n>Check audio</button>
+  <label class="quick-row"><span data-i18n>Microphone</span><select id="quick-mic"></select></label>
+  <div id="quick-live-settings" hidden>
+    <label class="quick-row"><span data-i18n>GPT Live voice</span><select id="quick-live-voice" aria-describedby="quick-live-hint"></select></label>
+    <p id="quick-live-hint" class="hint" role="status"></p>
+    <button id="quick-live-retry" class="quiet" type="button" data-i18n hidden>Reload voices</button>
+    <p class="hint" data-i18n>Live uses your system microphone and speakers. OpenAI receives your voice and recent chat context.</p>
+  </div>
+  <div id="quick-voice-settings" hidden>
+    <label class="quick-row"><span data-i18n>Speak answers</span><input id="quick-voice-enabled" type="checkbox"></label>
+    <label class="quick-row"><span data-i18n>Audio output</span><select id="quick-voice-output"></select></label>
+  </div>
+  <div class="quick-row">
+    <label for="quick-display" data-i18n>Screenshot monitor</label>
+    <select id="quick-display">
+      <button type="button"><selectedcontent></selectedcontent></button>
+    </select>
+  </div>
+  <div class="quick-slider"><label for="quick-opacity" data-i18n>Window opacity</label><output id="opacity-value" for="quick-opacity"></output><input id="quick-opacity" type="range" min="35" max="100"></div>
+  <div class="quick-slider"><label for="quick-font" data-i18n>Text size</label><output id="font-value" for="quick-font"></output><input id="quick-font" type="range" min="12" max="24"></div>
+  <label class="quick-row"><span data-i18n>Automatic replies</span><input id="quick-auto" type="checkbox" aria-describedby="quick-auto-help"></label>
+  <p class="hint" id="quick-auto-help" data-i18n>While listening, reply automatically after a pause in the conversation, once the transcript is ready.</p>
+  <label class="quick-row"><span data-i18n>System context</span><input id="quick-system-context" type="checkbox"></label>
+  <label class="quick-row"><span data-i18n>Knowledge base</span><input id="quick-knowledge" type="checkbox"></label>
+  <button type="button" id="quick-materials" class="quiet" data-i18n>Manage materials…</button>
+  <label class="quick-row"><span data-i18n>Queue multiple screenshots</span><input id="quick-multi" type="checkbox"></label>
+  <hr>
+  <button type="button" id="quick-quit" data-i18n>Quit Artёmio</button>
+</section>
+<div class="panel-main">
+<section class="composer">
+  <form id="ask-form" aria-label="Your question" data-i18n-attrs="aria-label">
+    <button id="compact-toggle" type="button" title="Collapse chat" aria-label="Collapse chat" aria-expanded="true" aria-controls="panel-conversation">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="m5 15 7-7 7 7"/>
+      </svg>
+    </button>
+    <button id="image" aria-controls="attachment" type="button" title="Attach files" aria-label="Attach files" data-i18n-attrs="title,aria-label"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 12 L14 6 A3 3 0 0 1 18 10 L10 18 A5 5 0 0 1 3 11 L11 3"/></svg></button>
+    <textarea id="question" rows="1" placeholder="Enter your question…" aria-label="Your question" aria-autocomplete="list" aria-controls="file-mention-options" data-i18n-attrs="placeholder,aria-label"></textarea>
+    <button id="live-mute" type="button" aria-pressed="false" aria-label="Mute microphone" data-i18n-attrs="aria-label" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-3 0h6"/><path id="live-slash" d="m3 3 18 18" hidden/></svg>
+    </button>
+    <button id="live-toggle" type="button" aria-pressed="false" aria-label="Start GPT Live" data-i18n-attrs="aria-label" hidden>
+      <svg id="live-wave" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4"/></svg>
+      <svg id="live-end" aria-hidden="true" viewBox="0 0 24 24" hidden><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor" stroke="none"/></svg>
+      <span>Live</span>
+    </button>
+    <button id="send" class="send" type="submit" title="Send" aria-label="Send" disabled>
+      <svg id="send-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+      <svg id="stop-icon" aria-hidden="true" viewBox="0 0 24 24" hidden><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none"/></svg>
+    </button>
+  </form>
+  <section id="file-mentions" hidden aria-label="File suggestions" data-i18n-attrs="aria-label">
+    <div class="file-mention-header">
+      <span id="file-mention-directory"></span>
+      <button id="file-mention-folder" type="button" data-i18n>Change folder…</button>
+    </div>
+    <div class="file-mention-scroll">
+      <!-- [html-validate-disable-next prefer-native-element -- The textarea keeps focus while navigating grouped suggestions.] -->
+      <div id="file-mention-options" role="listbox" aria-label="File suggestions" data-i18n-attrs="aria-label"></div>
+      <p id="file-mention-status" role="status"></p>
+    </div>
+  </section>
+  <div id="attachment" role="group" aria-label="Queued attachments" hidden data-i18n-attrs="aria-label"></div>
+</section>
+<div id="model-download" class="model-download" hidden>
+  <div class="model-download-head"><strong role="status"></strong><span class="model-download-size"></span></div>
+  <progress max="100" value="0" aria-label="Speech model download progress" data-i18n-attrs="aria-label"></progress>
+  <span class="model-download-error" hidden></span>
+  <span class="model-download-info" data-i18n>Once downloaded, the model transcribes microphone and computer audio offline.</span>
+  <button id="download-speech-model" type="button" class="secondary" data-i18n hidden>Retry download</button>
+</div>
+<div id="error" class="error" role="alert" hidden><span></span><button type="button" id="dismiss-error" aria-label="Dismiss error" data-i18n-attrs="aria-label">×</button></div>
+<div id="panel-conversation">
+<nav id="view-nav" aria-label="Panel views" data-i18n-attrs="aria-label">
+  <button type="button" id="show-session" data-view="transcript" aria-pressed="false" aria-controls="transcript" data-i18n>Session</button>
+  <button type="button" class="selected" id="show-chat" data-view="chat" aria-pressed="true" aria-controls="chat" data-i18n>Chat</button>
+  <button type="button" id="codex-project" aria-expanded="false" aria-controls="project-menu" hidden>
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    <bdi id="codex-project-name"></bdi>
+    <span id="project-count" hidden></span>
+    <span id="project-status"></span>
+    <svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2 4 4 4 4-4"/></svg>
+  </button>
+</nav>
+<div id="chat-search" role="search" aria-label="Find in chat" data-i18n-attrs="aria-label" hidden>
+  <input id="chat-search-input" type="search" placeholder="Find in chat…" aria-label="Find in chat" data-i18n-attrs="placeholder,aria-label">
+  <span id="chat-search-count" role="status"></span>
+  <button id="chat-search-prev" type="button" aria-label="Previous match" title="Previous match" data-i18n-attrs="aria-label,title" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+  <button id="chat-search-next" type="button" aria-label="Next match" title="Next match" data-i18n-attrs="aria-label,title" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  <button id="chat-search-close" type="button" aria-label="Close search" title="Close search" data-i18n-attrs="aria-label,title"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+</div>
+<main id="content">
+  <section id="chat" aria-labelledby="show-chat" class="view">
+    <div id="welcome" class="empty">
+      <div id="welcome-art" aria-hidden="true">
+        <canvas id="assistant-wave" aria-hidden="true" hidden></canvas>
+        <img src="../../../assets/artemio.svg" width="82" height="82" alt="" draggable="false">
+      </div>
+      <h2 data-i18n>Ready for your next question</h2>
+      <p><span data-i18n>Start a session for live help with speech, or type a question at any time.</span><br><span data-i18n>Press Enter to send your message with its attachments.</span></p>
+    </div>
+    <div id="messages" role="log" aria-labelledby="show-chat" aria-live="polite"></div>
+  </section>
+  <section id="transcript" aria-labelledby="show-session" class="view session-view" hidden>
+    <section class="session-transcript" aria-labelledby="transcript-title">
+      <div class="session-heading">
+        <h2 id="transcript-title" data-i18n>Transcript</h2>
+        <button id="copy-transcript" type="button" class="quiet" data-i18n>Copy transcript</button>
+      </div>
+      <div class="transcript-header">
+        <span id="capture-status" role="status" data-i18n>Start Listen to follow the transcript here.</span>
+        <div id="meters" hidden>
+          <span title="Microphone" data-i18n-attrs="title"><label for="me-meter" id="me-source" data-i18n>Mic</label> <meter id="me-meter" value="0"></meter></span>
+          <span title="Computer audio" data-i18n-attrs="title"><label for="pc-meter" id="pc-source" data-i18n>Computer</label> <meter id="pc-meter" value="0"></meter></span>
+        </div>
+      </div>
+      <div id="transcript-empty" class="empty" role="group" aria-labelledby="transcript-empty-title" aria-describedby="transcript-empty-hint">
+        <h2 id="transcript-empty-title" data-i18n>Ready to listen</h2>
+        <p id="transcript-empty-hint" data-i18n>Speak or play a video. The transcript updates after a brief pause.</p>
+      </div>
+      <div id="transcript-lines" role="log" aria-labelledby="transcript-title" aria-live="polite"></div>
+    </section>
+    <section id="notes" class="session-notes" aria-labelledby="session-notes-title">
+      <div class="session-heading"><h2 id="session-notes-title" tabindex="-1" data-i18n>Session notes</h2>
+        <button id="expand-notes" type="button" class="quiet" aria-pressed="false" aria-controls="transcript" data-i18n>Expand</button>
+      </div>
+      <div class="notes-actions">
+        <button type="button" id="generate-notes" data-action="notes" class="secondary">Generate notes</button>
+        <button type="button" id="copy-notes" class="quiet" data-i18n hidden>Copy notes</button>
+      </div>
+      <div id="notes-content" class="markdown"></div>
+    </section>
+  </section>
+</main>
+<button type="button" aria-controls="content" id="jump-latest" title="Jump to latest" aria-label="Jump to latest" hidden data-i18n-attrs="title,aria-label">
+  <svg focusable="false" aria-hidden="true" viewBox="-12 -12 24 24">
+    <path d="M0 -7V7 M-6 1 0 7 6 1"/>
+  </svg>
+</button>
+</div>
+</div>
+<section id="project-menu" aria-labelledby="project-title" hidden>
+  <div class="project-header">
+    <h2 id="project-title" data-i18n>Project folders</h2>
+    <button id="project-add" type="button"><span aria-hidden="true">+</span> <span data-i18n>Add folders…</span></button>
+  </div>
+  <ul id="project-list"></ul>
+  <p id="project-empty" data-i18n>Choose one or more folders to give Codex context for this chat.</p>
+  <label class="project-permission">
+    <input id="project-auto" type="checkbox" aria-describedby="project-hint" disabled>
+    <span data-i18n>Without confirmation</span>
+  </label>
+  <p id="project-hint"></p>
+</section>
+<dialog id="request-preview" aria-labelledby="outgoing-heading">
+  <strong id="outgoing-heading" data-i18n>Preview before sending</strong>
+  <div id="outgoing-target"></div>
+  <div id="outgoing-content" tabindex="0"></div>
+  <div class="audio-check-actions">
+    <button id="outgoing-cancel" class="quiet" type="button" autofocus data-i18n>Cancel</button>
+    <button id="outgoing-confirm" class="secondary" type="button" data-i18n>Send</button>
+  </div>
+</dialog>
+<dialog id="transcript-explanation" aria-labelledby="explanation-title" closedby="any">
+  <div class="session-heading">
+    <h2 id="explanation-title" data-i18n>Utterance explanation</h2>
+    <button id="close-explanation" type="button" aria-label="Close" title="Close" data-i18n-attrs="aria-label,title" autofocus>×</button>
+  </div>
+  <div id="explanation-content">
+    <blockquote id="explanation-quote"></blockquote>
+    <div class="markdown" aria-live="polite"></div>
+    <p id="explanation-error" role="alert" hidden></p>
+  </div>
+  <button id="regenerate-explanation" type="button" class="secondary">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L4 9m0-5v5h5m-5 4a8 8 0 0 0 14 4l2-2m0 5v-5h-5"/></svg>
+    <span data-i18n>Regenerate</span>
+  </button>
+</dialog>
+<dialog id="audio-check-dialog" aria-labelledby="audio-check-title" aria-describedby="audio-check-hint">
+  <h2 id="audio-check-title" data-i18n>Audio check</h2>
+  <p id="audio-check-hint" class="hint" data-i18n>Speak into the microphone and play a sound on your computer.</p>
+  <div class="audio-check-channel" id="audio-check-mic">
+    <span id="audio-check-mic-label" data-i18n>Microphone</span>
+    <meter min="0" max="1" value="0" aria-labelledby="audio-check-mic-label"></meter>
+    <span role="status"></span>
+    <p class="hint" hidden></p>
+  </div>
+  <div class="audio-check-channel" id="audio-check-computer">
+    <span id="audio-check-computer-label" data-i18n>Computer audio</span>
+    <meter min="0" max="1" value="0" aria-labelledby="audio-check-computer-label"></meter>
+    <span role="status"></span>
+    <p class="hint" hidden></p>
+  </div>
+  <p id="audio-check-error" class="hint" role="alert" hidden></p>
+  <form method="dialog" class="audio-check-actions">
+    <button id="audio-check-repeat" type="button" class="quiet" disabled data-i18n>Check again</button>
+    <button type="submit" class="secondary" autofocus data-i18n>Close</button>
+  </form>
+</dialog>
+<dialog id="image-preview" aria-labelledby="preview-title">
+  <div class="preview-header">
+    <span id="preview-title"></span>
+    <button id="zoom-image" type="button" aria-pressed="false" aria-label="Actual size" title="Actual size" data-i18n-attrs="title,aria-label" hidden>100%</button>
+    <button id="close-image" type="button" aria-label="Close image preview" title="Close image preview" data-i18n-attrs="title,aria-label" autofocus>×</button>
+  </div>
+  <div id="preview-frame">
+    <div id="preview-content">
+      <!-- [html-validate-disable-next element-required-attributes -- The preview sets src when opened.] -->
+      <img id="preview-image" alt="" draggable="false">
+    </div>
+    <canvas id="preview-lens" aria-hidden="true" hidden></canvas>
+  </div>
+</dialog>
+<dialog id="code-language-dialog" aria-labelledby="code-language-title">
+  <form id="code-language-form" method="dialog">
+    <h2 id="code-language-title" data-i18n>Code language</h2>
+    <label id="code-language-history" hidden><span data-i18n>Code history</span><select id="code-language-version"></select></label>
+    <input id="code-language-search" type="search" placeholder="Find a language" aria-label="Find a language" data-i18n-attrs="placeholder,aria-label" autofocus>
+    <select id="code-language-list" size="12" aria-label="Code language" data-i18n-attrs="aria-label"></select>
+    <div class="chat-code-language">
+      <span id="chat-code-language"></span>
+      <button id="remember-code-language" type="button" class="quiet" data-i18n>Remember for this chat</button>
+    </div>
+    <p id="code-language-status" role="status" hidden></p>
+    <div class="code-language-actions">
+      <button id="cancel-code-language" type="button" class="quiet" data-i18n>Cancel</button>
+      <button id="regenerate-code" type="submit" class="secondary" data-i18n>Regenerate</button>
+    </div>
+  </form>
+</dialog>
+<footer>
+  <span class="connection"><i id="connection-dot" aria-hidden="true"></i><span id="connection" role="status" data-i18n>Connecting…</span></span>
+  <div id="answer-nav" role="group" aria-describedby="answer-count" class="answer-nav" hidden>
+    <button id="previous-answer" aria-controls="messages" type="button" aria-label="Previous reply" title="Previous reply" data-i18n-attrs="title,aria-label">‹</button>
+    <span id="answer-count" aria-live="polite"></span>
+    <button id="next-answer" aria-controls="messages" type="button" aria-label="Next reply" title="Next reply" data-i18n-attrs="title,aria-label">›</button>
+  </div>
+  <div class="footer-end">
+    <span id="audio-status" role="status">Whisper large-v3-turbo</span>
+    <span id="answer-progress" class="sr-only" role="status"></span>
+  </div>
+</footer>
+<div role="group" aria-label="Chat controls" data-i18n-attrs="aria-label" class="toolbar">
+  <div class="toolbar-left">
+    <button id="more-toggle" aria-haspopup="menu" type="button" class="icon-button" title="More" aria-label="More" data-i18n-attrs="title,aria-label"><svg focusable="false" aria-hidden="true" viewBox="0 0 24 24"><g transform="translate(12 12)"><circle cx="-7" r="1"/><circle r="1"/><circle cx="7" r="1"/></g></svg></button>
+  </div>
+  <div class="toolbar-center">
+    <button id="listen" type="button" class="toolbar-button listen" title="Listen" data-i18n-attrs="title"><svg focusable="false" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10V14 M7 6V18 M12 2V22 M17 6V18 M21 10V14"/></svg><span data-i18n>Listen</span></button>
+    <i class="separator" aria-hidden="true"></i>
+    <button id="provider-toggle" type="button" class="toolbar-button" title="Choose answer provider" aria-label="Choose answer provider" data-i18n-attrs="title,aria-label"><span id="provider-label">Codex</span><svg focusable="false" class="toolbar-chevron" aria-hidden="true" viewBox="0 0 12 12"><path d="m2 4 4 4 4-4"/></svg></button>
+    <button id="model-toggle" type="button" class="toolbar-button" title="Choose model" aria-label="Choose model" data-i18n-attrs="title,aria-label">
+      <svg focusable="false" aria-hidden="true" viewBox="0 0 24 24">
+        <rect x="4" y="7" width="16" height="13" rx="3"/>
+        <path d="M12 7V3m-2 0h4M2 12v4m20-4v4M9 12v1m6-1v1m-5 3h4"/>
+      </svg>
+      <span id="model-label" data-i18n>Model</span>
+    </button>
+    <button id="mode-toggle" type="button" class="toolbar-button mode-button" title="Choose mode" data-i18n-attrs="title"><span id="active-mode" data-i18n>General</span><svg focusable="false" class="toolbar-chevron" aria-hidden="true" viewBox="0 0 12 12"><path d="m2 4 4 4 4-4"/></svg></button>
+    <button id="materials-toggle" class="toolbar-button materials-button" type="button" aria-haspopup="menu" title="Choose materials profile" data-i18n-attrs="title"><svg focusable="false" class="materials-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6a9 9 0 0 0-9-1v13a9 9 0 0 1 9 1 9 9 0 0 1 9-1V5a9 9 0 0 0-9 1v13"/></svg><span id="active-material-profile" data-i18n>Global</span><svg focusable="false" class="toolbar-chevron" aria-hidden="true" viewBox="0 0 12 12"><path d="m2 4 4 4 4-4"/></svg></button>
+    <button id="chat-destination" class="toolbar-button" type="button" hidden><span></span><span aria-hidden="true">⌄</span></button>
+  </div>
+  <div role="group" aria-label="Reply length and privacy" data-i18n-attrs="aria-label" class="toolbar-right">
+    <button id="reply-pace-toggle" type="button" class="icon-button" aria-haspopup="menu" title="Brief answers" aria-label="Brief answers" data-i18n-attrs="title,aria-label">
+      <svg focusable="false" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg>
+      <span aria-hidden="true" hidden>A</span>
+    </button>
+    <button id="privacy-toggle" type="button" class="icon-button" title="Privacy mode is off · Turn on" aria-label="Privacy mode is off · Turn on" aria-pressed="false" data-i18n-attrs="title,aria-label">
+      <svg focusable="false" id="privacy-eye" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12 C2 12 5.5 5 12 5 S22 12 22 12 S18.5 19 12 19 S2 12 2 12 Z"/><circle cx="12" cy="12" r="3"/></svg>
+      <svg focusable="false" id="privacy-incognito" aria-hidden="true" viewBox="-12 -12 24 24" hidden>
+        <path d="M-7 -1 -5 -8 -1 -8 1 -7 4 -8 7 -1 M-10 -1H10"/>
+        <g transform="translate(0 6)">
+          <path d="M-2 0Q0 -2 2 0"/>
+          <circle cx="-5" r="3"/>
+          <circle cx="5" r="3"/>
+        </g>
+      </svg>
+    </button>
+  </div>
+</div>
+<script src="../../../node_modules/marked/lib/marked.umd.js"></script>
+<script src="../../../node_modules/dompurify/dist/purify.min.js"></script>
+<script src="../../shared/locales.js"></script>
+<script src="../../shared/i18n.js"></script>
+<script src="../../shared/answer-voice.js"></script>
+<script src="../shared/controls.js"></script>
+<script defer src="../shared/file-icon-theme.js"></script>
+<script defer src="../shared/file-icons.js"></script>
+<script type="module" src="code-highlight.js"></script>
+<script defer src="../../../node_modules/katex/dist/katex.min.js"></script>
+<script defer src="chat-math.js"></script>
+<script defer src="../../../node_modules/@dagrejs/dagre/dist/dagre.min.js"></script>
+<script defer src="diagram-icons.js"></script>
+<script defer src="diagram-routing.js"></script>
+<script defer src="diagram.js"></script>
+<script defer src="chat-search.js"></script>
+<script defer src="image-preview.js"></script>
+<script defer src="quick-settings.js"></script>
+<script defer src="audio-check-view.js"></script>
+<script defer src="chat-viewport.js"></script>
+<script defer src="code-block-controls.js"></script>
+<script defer src="chat-messages.js"></script>
+<script defer src="recording-view.js"></script>
+<script defer src="assistant-wave.js"></script>
+<script defer src="live.js"></script>
+<script defer src="project-folders.js"></script>
+<script defer src="note-sources.js"></script>
+<script defer src="panel.js"></script>
+</body></html>

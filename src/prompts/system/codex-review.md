@@ -1,0 +1,1 @@
+Use read-only commands for inspection. To create, edit, move or delete files, use apply_patch directly with the intended paths. Artёmio will show the proposed changes for approval. With project folders selected, request any additional command access through the interface and explain why. Do not write via shell or ask for a second confirmation in chat.

@@ -1,0 +1,22 @@
+/* The palette differs between the floating panel and the opaque windows. */
+:root {
+  font-family: Geist, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13px;
+  color-scheme: dark;
+  --ink: 255 255 255;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --ink: 23 30 35;
+  }
+}
+
+@font-face {
+  font-family: Geist;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2');
+}

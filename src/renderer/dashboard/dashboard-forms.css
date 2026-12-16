@@ -1,0 +1,105 @@
+/* Inline controls share the available row with their label. */
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 8px 0;
+  gap: 16px;
+}
+
+.row>span, .stack { color: rgb(var(--ink) / .8); }
+.row select, .row input:not([type=checkbox]) { min-width: 0; width: 58%; }
+.row>select:first-child, input[type=search] { flex: 1; }
+.row>select:first-child { width: auto; }
+.setting-option>.row { margin-bottom: 2px; }
+.setting-option>.hint { margin-top: 0; }
+
+.stack { margin: 12px 0; display: block; }
+.stack input, .stack select, .stack textarea, .editor {
+  display: block;
+  width: 100%;
+}
+.stack input, .stack select, .stack textarea { margin-top: 6px; }
+
+#provider-chat-manual>summary {
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+select, input:not([type=checkbox]), textarea {
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--field-line);
+  background: var(--raised);
+}
+
+.editor {
+  white-space: pre-wrap;
+  line-height: 1.5;
+  height: 140px;
+  resize: vertical;
+}
+
+.editor.tall { height: 260px; }
+
+#page-modes .mode-tools{margin:0 0 16px}
+.material-profile-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.material-profile-controls .stack{flex:1;min-width:145px;margin:0}
+.material-profile-controls .actions{margin:0}
+.materials-section{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+.materials-section h2{font-size:15px;margin-bottom:4px}
+.materials-section .card{margin-top:12px}
+#mode-instructions{height:164px}
+.mode-status{margin-bottom:0}
+.mode-preview{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+#page-modes details>summary{cursor:pointer}
+#mode-preview-text{margin-top:8px}
+
+.actions {
+  margin: 14px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.primary{background:var(--accent);color:var(--accent-text);font-weight:600;padding:9px 16px}
+.primary:hover:not(:disabled){background:var(--accent-hover)}
+.secondary{border:1px solid var(--line);background:rgb(var(--ink) / .04);padding:8px 13px;font-size:12px}
+.secondary:hover:not(:disabled){background:rgb(var(--ink) / .1)}
+.secondary.danger{color:var(--danger)}
+.link{color:var(--link);padding:0;font-size:12px}
+.link:hover{text-decoration:underline;background:none}
+.start-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:8px}
+.start-head .actions{flex-basis:100%;margin:0;align-items:center}
+.start-head .primary{padding:10px 18px;font-size:14px}
+#dashboard-return{text-align:center}
+
+/* Both kinds of material row reserve the same gutter and divider. */
+.checklist { flex-direction: column; display: flex; }
+.checklist.muted { opacity: .45; }
+.list { margin: 16px 0 0; }
+
+.check, .item {
+  display: flex;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.check { cursor: pointer; align-items: flex-start; padding: 9px 0; }
+.check:last-child { border-bottom: 0; }
+.check input { margin-top: 2px; }
+.item { padding: 12px 0; align-items: center; }
+.item-main { min-width: 0; flex: 1; }
+.item-main strong { font-weight: 600; }
+
+.check small, .item small {
+  display: block;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+#knowledge-list .item-main strong{overflow-wrap:anywhere}
+.item em{color:var(--danger);font-style:normal}

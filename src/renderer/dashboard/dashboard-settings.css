@@ -1,0 +1,59 @@
+.shortcut-button{width:50%;min-width:0;background:var(--raised);border:1px solid var(--field-line);padding:8px 10px;text-align:left;font-size:12px}
+.shortcut-button:hover,.shortcut-button[data-recording]{border-color:var(--focus)}
+.shortcut-button[data-recording]{outline:2px solid var(--focus);outline-offset:1px}
+.quick-reply{margin:12px 0}
+.quick-reply label{color:rgb(var(--ink) / .8)}
+.quick-reply-input{display:flex;gap:8px;margin-top:6px}
+.quick-reply-input input{flex:1;min-width:0}
+.quick-reply-input button{flex:none}
+.quick-reply-files{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;padding:0;list-style:none}
+.quick-reply-files li{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;padding:2px 3px 2px 8px;border:1px solid var(--line);border-radius:8px;background:var(--raised);font-size:11px}
+.quick-reply-files li > img{width:28px;height:24px;object-fit:contain;border-radius:4px;flex:none}
+.quick-reply-files span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quick-reply-files button{flex:none;width:24px;height:24px;padding:0;font-size:16px}
+.quick-reply-files button:hover:not(:disabled){background:rgb(var(--ink) / .1)}
+.quick-reply-error{margin:6px 0 0;color:var(--error-text)}
+
+.error{display:flex;align-items:center;gap:12px;background:var(--error-bg);border:1px solid var(--error-line);color:var(--error-text);border-radius:10px;padding:10px 12px;margin:4px 0 14px;font-size:12px;line-height:1.5}
+.error span{flex:1;white-space:pre-line;overflow-wrap:anywhere}
+.error button{font-size:16px;padding:0 6px}
+#speech-to-text-help{display:block}
+.model-download{display:grid;gap:3px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 14px;font-size:12px;line-height:1.5}
+.model-download-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.model-download span{color:var(--muted)}
+.model-download-size{font-variant-numeric:tabular-nums;white-space:nowrap}
+.model-download progress{width:100%;height:6px;accent-color:var(--accent)}
+.model-download button{justify-self:start}
+
+.settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.settings-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 20px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.settings-tabs button{padding:8px 11px;text-align:left;color:var(--muted)}
+.settings-tabs button.selected{background:var(--raised);color:var(--text);font-weight:600}
+.onboarding main{width:100%;max-width:680px;margin:0 auto;padding-top:clamp(28px,8vh,64px)}
+.setup-steps { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.setup-steps button { padding: 8px 10px; color: var(--muted); }
+.setup-steps [aria-current="step"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+#vocabulary-output { overflow-wrap:anywhere; color:var(--accent); user-select:text; }
+#start-context-card .link { min-height: 26px; }
+.onboarding h1{font-size:30px}
+.permissions-settings-link{margin-bottom:0}
+.permission-row{display:flex;align-items:center;gap:12px;padding:12px 0}
+.permission-row:first-child{padding-top:4px}
+.permission-row:last-child{padding-bottom:4px}
+.permission-row+.permission-row{border-top:1px solid var(--line)}
+.permission-row>div{flex:1}
+.permission-row .hint{margin:4px 0 0}
+.browser-extension-guide{margin-top:12px}
+.browser-extension-guide>summary{cursor:pointer;font-size:12px}
+.browser-extension-guide>ol{padding-inline-start:20px}
+.browser-extension-path{overflow-wrap:anywhere;user-select:text}
+.permission-row button{flex:none}
+.permission-state{color:var(--muted);text-align:right}
+.permission-state[data-granted="true"]{color:var(--granted)}
+#permissions-onboarding-actions .hint{flex-basis:100%;margin:0}
+.warning{color:var(--warning)}
+.account-details{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px}
+.account-details dt{color:var(--muted)}
+.account-details dd{margin:0;overflow-wrap:anywhere}
+.guide{margin:0;padding-left:22px;line-height:1.75;color:rgb(var(--ink) / .77)}
+.guide li+li{margin-top:8px}

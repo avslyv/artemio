@@ -1,0 +1,198 @@
+@font-face {
+  font-family: Geist;
+  src: url('../../../node_modules/@fontsource-variable/geist/files/geist-cyrillic-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+html {
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  text-align: center;
+}
+
+main {
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 16px 24px 18px;
+}
+
+.app-icon {
+  display: block;
+  margin: 0 auto 6px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+
+.version {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tagline {
+  margin: 16px auto 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.description {
+  margin: 8px 0 0;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+dl {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+  text-align: start;
+  line-height: 1.4;
+}
+
+dt {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 600;
+}
+
+dt svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+dd {
+  margin: 2px 0 0 28px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+footer {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+a, button {
+  color: var(--link);
+  text-underline-offset: 2px;
+  text-decoration: underline;
+}
+
+.footer-row {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  row-gap: 6px;
+}
+
+button {
+  font: inherit;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+dialog {
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  max-height: calc(100% - 32px);
+  padding: 18px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  text-align: start;
+  line-height: 1.5;
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.12rem;
+}
+
+#page-body, #source {
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+
+#page-body {
+  overflow-y: auto;
+  padding-right: 6px;
+  white-space: pre-wrap;
+}
+
+#page-body.markdown {
+  white-space: normal;
+}
+
+#page-body ul {
+  padding-left: 18px;
+}
+
+#page-body h1 {
+  font-size: 1.2rem;
+}
+
+#page-body > :first-child, #source p {
+  margin-top: 0;
+}
+
+#source a {
+  margin-inline-start: 16px;
+}
+
+#page-error {
+  margin: 0;
+  color: var(--error-text);
+}

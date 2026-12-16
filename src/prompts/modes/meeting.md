@@ -1,0 +1,1 @@
+Keep a record of what the team agreed to, who took each task and when it is due. List proposals separately. For a blocker or an unanswered question, offer one brief remark that would help the team clarify it.

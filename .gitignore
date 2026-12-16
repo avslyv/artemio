@@ -1,0 +1,62 @@
+# Local development
+.idea/
+.DS_Store
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+.analysis/
+.build/
+/native/windows/bin/
+/native/windows/obj/
+runtime.json
+
+# Credentials and signing identities
+.env
+.env.*
+!.env.example
+api-connections.json
+api-connections.json.tmp
+identity.json
+password
+*.keychain*
+*.key
+*.p8
+*.p12
+*.pfx
+*.pem
+
+# Local meeting history and diagnostics
+history.json
+history.tmp
+history.import.tmp
+artemio-chats*.json
+artemio-profile*.json
+.artemio-*.tmp
+*.log
+**/diagnostics/input.jsonl
+**/diagnostics/input.previous.jsonl
+
+# Distributions
+*.app/
+*.dSYM/
+*.dmg
+*.pkg
+*.zip
+*.exe
+*.deb
+*.tar.gz
+
+# Local captures and the two published demos
+audio-temp/
+recordings/
+screenshots/
+*.m4a
+*.mp3
+*.pcm
+*.wav
+*.mov
+*.webm
+*.mp4
+!/docs/media/meeting.mp4
+!/docs/media/system-design.mp4

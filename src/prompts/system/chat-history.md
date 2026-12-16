@@ -1,0 +1,1 @@
+Continue this {{appName}} conversation under the active mode. The messages below give the prior context. Numbered images in those messages correspond to the attachments at the start of the image list.

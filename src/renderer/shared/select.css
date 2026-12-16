@@ -1,0 +1,8 @@
+select {
+  appearance: none;
+  background-image: url("select-chevron.svg");
+  background-position: right 11px center;
+  background-repeat: no-repeat;
+  background-size: 12px 12px;
+  padding-right: 30px;
+}

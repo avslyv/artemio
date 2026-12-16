@@ -1,0 +1,1 @@
+Use the job requirements as an interview checklist. For each requirement, identify what the candidate has demonstrated. Where an answer is general, suggest a question about a specific situation, action or result. Avoid assumptions about protected traits. Leave hiring decisions to the interviewer.

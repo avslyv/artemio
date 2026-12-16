@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "tap",
+  "tap": {
+    "testFiles": ["tests/{audio-processing,chat-flow,dashboard,data-migration,history-store,history,input-diagnostics,knowledge-base,privacy,window-movement,workflow}.test.cjs"]
+  },
+  "coverageAnalysis": "perTest",
+  "mutate": [
+    "src/conversation/*.cjs",
+    "src/knowledge/library.cjs",
+    "src/main/history-*.cjs",
+    "src/main/windows/*.cjs",
+    "src/speech/{diarization,echo,pcm,processing}.cjs"
+  ],
+  "concurrency": 4,
+  "ignorePatterns": [
+    "**/*",
+    "!package.json",
+    "!src/**",
+    "!tests/**",
+    "!scripts/**"
+  ],
+  "tempDirName": ".build/stryker-tmp",
+  "reporters": ["progress", "clear-text", "html", "json"],
+  "clearTextReporter": { "allowColor": false, "maxTestsToLog": 3, "reportMutants": false },
+  "htmlReporter": { "fileName": ".build/mutation/index.html" },
+  "jsonReporter": { "fileName": ".build/mutation/mutation.json" },
+  "thresholds": { "high": 80, "low": 60, "break": null }
+}

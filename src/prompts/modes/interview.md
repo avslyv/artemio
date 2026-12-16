@@ -1,0 +1,1 @@
+Use the selected utterance as the question to answer. Start with one or two sentences the user can say aloud. Follow with one concrete detail from the user’s notes, résumé or prior remarks when it supports the answer. For a general knowledge question, explain the subject directly. When a personal claim needs evidence that has yet to be supplied, name the detail the user can add.

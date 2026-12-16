@@ -1,0 +1,69 @@
+/* One canvas moves between the empty chat and the bottom edge of the composer. */
+#welcome-art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: clamp(44px, 100cqh - 206px, 98px);
+  margin: 0 auto 10px;
+  pointer-events: none;
+  user-select: none;
+}
+
+#welcome-art img {
+  position: relative;
+  z-index: 1;
+  height: clamp(44px, 100cqh - 206px, 82px);
+  width: auto;
+}
+
+#welcome p { margin-top: 7px; }
+
+#assistant-wave {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 260ms ease;
+}
+
+#welcome-art #assistant-wave {
+  width: min(100%, 424px);
+  height: 113%;
+}
+
+#ask-form { position: relative; }
+#ask-form #assistant-wave {
+  bottom: 0;
+  left: 10%;
+  width: 80%;
+  height: 14px;
+}
+
+#assistant-wave[data-phase="finished"] {
+  opacity: 0;
+  transition-duration: 720ms;
+}
+
+/* Static artwork also works when accelerated graphics are unavailable. */
+#assistant-wave:not(.painted) {
+  background:
+    radial-gradient(ellipse 42% 42% at 62% 48%, #ae86ff70, transparent),
+    radial-gradient(ellipse 42% 40% at 38% 54%, #7c9cff80, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.compact) #welcome-art img { animation: welcome-float 6s ease-in-out infinite; }
+}
+
+@keyframes welcome-float {
+  0%, 100% { transform: translateY(2px); }
+  50% { transform: translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #assistant-wave { transition: none; }
+}
+
+@media (forced-colors: active) {
+  #assistant-wave { display: none; }
+}

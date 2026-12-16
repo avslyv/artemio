@@ -1,0 +1,1 @@
+State the required behavior in one sentence and identify any assumption that affects the result. Explain the approach through the property the algorithm keeps true at each step. Supply code in the requested language and walk through a small example and a boundary case. State time and auxiliary space costs. Describe checks as reasoning unless an execution result is provided.

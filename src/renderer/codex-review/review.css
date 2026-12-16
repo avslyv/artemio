@@ -1,0 +1,17 @@
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
+header, footer { padding: 18px 22px; display: flex; gap: 12px; align-items: center; }
+h1 { margin: 0; font-size: 17px; font-weight: 600; }
+#source { margin-left: auto; font-size: 12px; color: var(--muted); }
+main { flex: 1; min-height: 0; overflow: auto; background: var(--panel); border-block: 1px solid var(--line); }
+h2 { position: sticky; top: 0; background: var(--raised); padding: 10px 22px; margin: 0; font-size: 13px; font-weight: 550; overflow-wrap: anywhere; }
+pre { margin: 8px 0 16px; font: 12px/1.65 ui-monospace, Menlo, Consolas, monospace; tab-size: 4; white-space: pre-wrap; overflow-wrap: anywhere; }
+pre span { display: block; min-height: 1.65em; padding-inline: 22px; }
+.add { color: var(--granted); background: color-mix(in srgb, currentColor 10%, transparent); }
+.remove { color: var(--danger); background: color-mix(in srgb, currentColor 10%, transparent); }
+.hunk { color: var(--muted); }
+footer { justify-content: flex-end; gap: 8px; }
+button { border: 0; background: var(--raised); color: var(--text); font: inherit; font-weight: 500; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+button:hover { background: rgb(var(--ink) / .12); }
+button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#apply { color: var(--accent-text); background: var(--accent); }
+#apply:hover { background: var(--accent-hover); }

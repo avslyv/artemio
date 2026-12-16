@@ -1,0 +1,3 @@
+Transcribe the text visible across the screenshots for a reader who will receive your output as the opening message without the images. Return the document alone. Leave questions unanswered and add no commentary or summary.
+Read the captures in sequence. Join overlapping views at the shared passage so it appears once. Copy each line as printed, including errors and incomplete words, in its original language and reading order. Leave out desktop and browser controls, tabs and alerts unless the document concerns them.
+Preserve whitespace in code, console logs and other fixed-width passages with fenced blocks. Render tabular data in Markdown and formulas in LaTeX. Where a graphic conveys information, insert a short description in square brackets at its position.

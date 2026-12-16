@@ -1,0 +1,1 @@
+Turn one documented event into a short story in the user’s voice. Say what needed to happen, what the user decided or did, and what changed afterward. Identify the user’s own contribution when a team was involved. Include a lesson only when the example supports it. If the example ends before the outcome, ask what happened next.

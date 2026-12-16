@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <title>Artёmio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="dashboard-forms.css">
+  <link rel="stylesheet" href="history-view.css">
+  <link rel="stylesheet" href="dashboard-settings.css">
+  <link rel="stylesheet" href="../shared/select.css">
+</head>
+<body>
+<header class="titlebar">
+  <span>Artёmio</span>
+  <button type="button" id="dashboard-quit" data-i18n>Quit Artёmio</button>
+</header>
+<div class="layout" id="dashboard-layout" hidden>
+<nav class="sidebar" id="dashboard-sidebar" aria-label="Dashboard pages" data-i18n-attrs="aria-label">
+  <button data-page="start" class="selected"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-6h4v6"/></svg><span data-i18n>Home</span></button>
+  <button data-page="modes"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span data-i18n>Modes</span></button>
+  <button data-page="materials"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6a9 9 0 0 0-9-1v13a9 9 0 0 1 9 1 9 9 0 0 1 9-1V5a9 9 0 0 0-9 1v13"/></svg><span data-i18n>Materials</span></button>
+  <button data-page="history"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5v5h5M3 10a9 9 0 1 1 1 7M12 7v5l3 2"/></svg><span data-i18n>History</span></button>
+  <button data-page="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10.7 2.5h2.6l.4 2.5 2.1.8 2-1.5 1.9 1.9-1.5 2 .8 2.1 2.5.4v2.6l-2.5.4-.8 2.1 1.5 2-1.9 1.9-2-1.5-2.1.8-.4 2.5h-2.6l-.4-2.5-2.1-.8-2 1.5-1.9-1.9 1.5-2-.8-2.1-2.5-.4v-2.6l2.5-.4.8-2.1-1.5-2 1.9-1.9 2 1.5 2.1-.8Z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n>Settings</span></button>
+  <span class="sidebar-status" role="status"><i id="connection-dot" aria-hidden="true"></i><span id="connection" data-i18n>Connecting…</span></span>
+</nav>
+<main>
+  <button type="button" class="secondary" data-goto="general" id="update-ready" hidden data-i18n>Update ready · Open settings</button>
+  <div id="model-download" class="model-download" hidden>
+    <div class="model-download-head"><strong role="status"></strong><span class="model-download-size"></span></div>
+    <progress max="100" value="0" aria-label="Speech model download progress" data-i18n-attrs="aria-label"></progress>
+    <span class="model-download-error" hidden></span>
+    <span class="model-download-info" data-i18n>Once downloaded, the model transcribes microphone and computer audio offline.</span>
+    <button id="download-speech-model" type="button" class="secondary" data-i18n hidden>Retry download</button>
+  </div>
+  <div id="error" class="error" role="alert" hidden><span></span><button type="button" id="dismiss-error" aria-label="Dismiss error" data-i18n-attrs="aria-label">×</button></div>
+
+  <section id="page-start" class="page">
+    <div class="start-head">
+      <h1 id="start-title" tabindex="-1" data-i18n>Home</h1>
+      <button id="close-chat" class="link" type="button" hidden data-i18n>Close current chat</button>
+      <div class="actions">
+        <button id="start" type="button" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-i18n>Open Artёmio</span></button>
+        <button id="start-new" data-i18n class="primary" type="button" hidden>New meeting</button>
+        <button id="project-chat" type="button" class="secondary" data-i18n>Continue project chat</button>
+      </div>
+    </div>
+    <p class="lead" data-i18n>Choose a mode and the materials Artёmio can use to suggest replies during your meeting.</p>
+    <div class="card" id="start-options">
+      <label class="row"><span data-i18n>Mode</span><select id="start-mode" aria-controls="start-plain"></select></label>
+      <p id="start-plain" class="hint" hidden data-i18n>Plain sends your text, speech and images without adding Artёmio instructions or saved context.</p>
+      <label class="row"><span data-i18n>Answer with</span><select id="start-provider"></select></label>
+      <div class="actions"><button class="secondary" data-goto="account" data-i18n>Connection settings…</button><span id="start-api-address" class="hint"></span></div>
+    </div>
+    <div class="card" id="start-codex-profiles" hidden>
+      <label class="row"><span data-i18n>Codex profile</span><select id="start-codex-profile"></select></label>
+      <p class="hint" id="start-codex-profile-status" role="status"></p>
+      <div class="actions">
+        <button id="refresh-start-codex-profiles" class="secondary" data-i18n>Refresh profiles</button>
+        <button id="choose-start-codex-profile-folder" class="secondary" data-i18n>Choose profile folder…</button>
+      </div>
+    </div>
+    <div class="card" id="start-claude-profiles" hidden>
+      <label class="row"><span data-i18n>Claude profile</span><select id="start-claude-profile"></select></label>
+      <p class="hint" id="start-claude-profile-status" role="status"></p>
+      <div class="actions">
+        <button id="refresh-start-claude-profiles" class="secondary" data-i18n>Refresh profiles</button>
+        <button id="choose-start-claude-profile-folder" class="secondary" data-i18n>Choose profile folder…</button>
+      </div>
+    </div>
+    <div class="card" id="start-antigravity-profiles" hidden>
+      <label class="row"><span data-i18n>Antigravity profile</span><select id="start-antigravity-profile"></select></label>
+      <p class="hint" id="start-antigravity-profile-status" role="status"></p>
+      <div class="actions">
+        <button id="refresh-start-antigravity-profiles" class="secondary" data-i18n>Refresh profiles</button>
+        <button id="choose-start-antigravity-profile-folder" class="secondary" data-i18n>Choose profile folder…</button>
+      </div>
+    </div>
+    <details class="card" id="provider-chats">
+      <summary id="provider-chat-heading" data-i18n>Continue in an existing chat</summary>
+      <p id="provider-chat-help" class="hint" data-i18n>Choose a local chat on this Mac. Artёmio displays the messages you send from this window.</p>
+      <p id="provider-chat-current" class="hint" hidden></p>
+      <p id="provider-chat-unavailable" class="hint" hidden></p>
+      <form id="provider-chat-form">
+        <div class="row"><label for="provider-chat-recent" data-i18n>Recent chats</label><select id="provider-chat-recent" disabled></select></div>
+        <p id="provider-chat-list-status" class="hint" role="status" hidden></p>
+        <details id="provider-chat-manual" class="stack">
+          <summary data-i18n>Enter manually</summary>
+          <label class="stack"><span id="provider-chat-id-label" data-i18n>Codex chat ID or link</span><input id="provider-chat-id" type="text" placeholder="codex://threads/…" spellcheck="false" autocomplete="off"></label>
+        </details>
+        <div class="actions"><button id="use-provider-chat" class="primary" type="submit" disabled data-i18n>Open in Artёmio</button><button id="load-provider-chats" class="secondary" type="button" hidden data-i18n>Refresh recent chats</button></div>
+      </form>
+    </details>
+    <div class="card" id="start-context-card">
+      <div class="card-head"><h2 id="start-context-heading" data-i18n>User context</h2><span class="links"><button class="link" data-untick-all="chat" hidden data-i18n>Untick all</button><button class="link" data-goto="materials" data-i18n>Manage materials…</button></span></div>
+      <p class="hint" id="start-material-profile"></p>
+      <div id="start-context" role="group" aria-labelledby="start-context-heading" aria-describedby="start-material-profile start-context-total" class="checklist"></div>
+      <p id="start-context-total" role="status" class="hint"></p>
+    </div>
+    <p class="hint" id="dashboard-return"></p>
+  </section>
+
+  <section id="page-materials" class="page" hidden>
+    <h1 data-i18n>Materials</h1>
+    <p class="lead" data-i18n>Each profile has its own user context and knowledge base. Choose a profile next to the mode in each chat.</p>
+    <div class="card">
+      <div class="material-profile-controls">
+        <label class="stack"><span data-i18n>Materials profile</span><select id="materials-select"></select></label>
+        <div class="actions">
+          <button id="new-material-profile" class="primary" data-i18n>New profile</button>
+          <button id="rename-material-profile" class="secondary" hidden data-i18n>Rename profile</button>
+          <button id="delete-material-profile" class="secondary danger" hidden data-i18n>Delete profile</button>
+        </div>
+      </div>
+      <form id="material-profile-editor" novalidate hidden>
+        <label class="stack"><span data-i18n>Profile name</span><input id="material-profile-name" type="text" maxlength="80" required></label>
+        <div class="actions">
+          <button id="save-material-profile" type="submit" class="primary" data-i18n>Save</button>
+          <button id="cancel-material-profile" type="button" class="secondary" data-i18n>Cancel</button>
+        </div>
+      </form>
+    </div>
+    <details class="card" id="vocabulary">
+      <summary data-i18n>Project dictionary</summary>
+      <p class="hint" id="vocabulary-help" data-i18n>One phrase = term per line. Corrections apply to new transcript segments in this profile. Expand a correction to see the original.</p>
+      <label class="stack"><span data-i18n>Pronunciation and spelling</span>
+        <textarea id="vocabulary-source" class="editor" maxlength="20000" spellcheck="false" aria-describedby="vocabulary-help" placeholder="kube control = kubectl" data-i18n-attrs="placeholder"></textarea>
+      </label>
+      <div class="actions">
+        <button id="vocabulary-save" type="button" class="primary" data-i18n>Save dictionary</button>
+        <button id="vocabulary-reset" type="button" class="secondary" data-i18n>Discard changes</button>
+        <span class="hint" role="status" id="vocabulary-status"></span>
+      </div>
+      <form class="row" id="vocabulary-check">
+        <input id="vocabulary-sample" type="text" maxlength="500" placeholder="Test a phrase before saving" aria-label="Test a phrase before saving" data-i18n-attrs="placeholder,aria-label">
+        <button class="secondary" type="submit" data-i18n>Test dictionary</button>
+      </form>
+      <output id="vocabulary-output" for="vocabulary-sample vocabulary-source"></output>
+    </details>
+    <section class="materials-section" aria-labelledby="materials-context-title">
+      <h2 id="materials-context-title" data-i18n>User context</h2>
+      <p id="materials-context-help" class="hint" data-i18n>Add your résumé or a project overview. When user context is on, the model receives the full text of the files and notes you select.</p>
+      <div class="actions">
+        <button type="button" id="add-files" class="secondary" aria-describedby="materials-context-help" data-i18n>Add files to user context…</button>
+        <button type="button" id="add-text" aria-controls="text-editor" class="secondary" data-i18n>Paste text…</button>
+        <button class="link" data-untick-all="profile" hidden data-i18n>Untick all</button>
+      </div>
+      <div id="text-editor" role="group" aria-labelledby="add-text" class="card" hidden>
+        <label class="stack"><span data-i18n>Name</span><input id="text-name" type="text" placeholder="For example, project overview" data-i18n-attrs="placeholder"></label>
+        <label class="stack"><span data-i18n>Text</span><textarea id="text-body" class="editor tall" placeholder="Paste or type here" data-i18n-attrs="placeholder"></textarea></label>
+        <div class="actions">
+          <button id="text-save" type="button" class="primary" data-i18n>Save</button>
+          <button id="text-cancel" type="button" class="secondary" data-i18n>Cancel</button>
+        </div>
+      </div>
+      <div id="context-list" role="group" aria-labelledby="materials-context-title" aria-describedby="context-total" class="list"></div>
+      <p id="context-total" role="status" class="hint"></p>
+      <p class="hint" data-i18n>Linked files are refreshed when you reopen Artёmio.</p>
+    </section>
+    <section class="materials-section" aria-labelledby="materials-knowledge-title">
+      <h2 id="materials-knowledge-title" data-i18n>Knowledge base</h2>
+      <p id="materials-knowledge-help" class="hint" data-i18n>Add manuals or reference guides. When the knowledge base is on, the model receives only passages relevant to your question. Artёmio searches these documents on your device.</p>
+      <div class="actions">
+        <button type="button" id="add-knowledge-files" class="secondary" aria-describedby="materials-knowledge-help" data-i18n>Add files to the knowledge base…</button>
+        <span id="knowledge-import-status" class="hint inline" role="status" hidden data-i18n>Adding files…</span>
+      </div>
+      <div id="knowledge-list" class="list"></div>
+      <p class="hint" data-i18n>Text files and code with any extension, PDF, DOCX, XLSX, PPTX, OpenDocument, EPUB and scans. Up to 20 MB and 1 million characters per file.</p>
+      <p class="hint" id="knowledge-index-status" role="status"></p>
+      <button id="retry-knowledge-index" class="secondary" type="button" hidden data-i18n>Retry semantic indexing</button>
+      <details class="card">
+        <summary data-i18n>Search settings</summary>
+        <label class="row"><span data-i18n>Refine search queries with the selected model</span><input id="knowledge-agent" type="checkbox" aria-describedby="knowledge-agent-help"></label>
+        <p class="hint" id="knowledge-agent-help" data-i18n>If both keyword and semantic search find few matches, the selected provider gets an excerpt of the query and suggests other phrases to search for locally.</p>
+      </details>
+    </section>
+  </section>
+
+  <section id="page-modes" class="page" hidden>
+    <h1 data-i18n>Modes</h1>
+    <p class="lead" data-i18n>Edit how Artёmio answers, start from a copy, or create a mode from scratch.</p>
+    <div class="card">
+      <label class="stack"><span data-i18n>Mode</span><select id="mode-select"></select></label>
+      <div class="actions mode-tools">
+        <button id="duplicate-mode" class="secondary" title="Copy the current draft" data-i18n data-i18n-attrs="title">Duplicate mode</button>
+        <button id="new-mode" class="secondary" data-i18n>New mode</button>
+        <button id="activate-mode" class="secondary" data-i18n>Make active</button>
+      </div>
+      <p id="plain-mode-help" class="hint" hidden data-i18n>Plain sends your messages, speech and images directly to the chat.</p>
+      <div id="mode-editor">
+        <label class="stack"><span data-i18n>Name</span><input id="mode-name" type="text" maxlength="80"></label>
+        <label class="stack"><span data-i18n>Mode instructions</span><textarea id="mode-instructions" class="editor tall" maxlength="20000"></textarea></label>
+        <details><summary data-i18n>Notes template</summary>
+          <p id="notes-template-help" class="hint" data-i18n>This template is added to requests to generate notes.</p>
+          <textarea id="mode-notes-template" aria-describedby="notes-template-help" class="editor" aria-label="Notes template" data-i18n-attrs="aria-label" maxlength="20000"></textarea>
+        </details>
+        <div class="actions">
+          <button type="button" id="save-mode" class="primary" data-i18n>Save mode</button>
+          <button type="button" id="reset-mode" class="secondary" hidden data-i18n>Restore defaults</button>
+          <button type="button" id="delete-mode" class="secondary danger" hidden data-i18n>Delete mode</button>
+        </div>
+      </div>
+      <p id="mode-status" class="hint mode-status" role="status" hidden></p>
+      <details id="mode-preview" class="mode-preview">
+        <summary data-i18n>Preview instructions for the model</summary>
+        <p id="mode-preview-help" class="hint" data-i18n>The preview uses this draft, saved shared instructions, response language, and enabled context for Artёmio chats.</p>
+        <textarea id="mode-preview-text" class="editor tall" readonly aria-label="Instructions preview" data-i18n-attrs="aria-label"></textarea>
+      </details>
+    </div>
+    <details class="card">
+      <summary data-i18n>Shared prompts</summary>
+      <label class="stack"><span data-i18n>Shared assistant instructions</span><textarea id="base-instructions" class="editor" aria-describedby="shared-prompts-help"></textarea></label>
+      <label class="stack"><span data-i18n>Screenshot transcription instructions</span><textarea id="transcribe-instructions" class="editor" aria-describedby="transcribe-prompt-help shared-prompts-help"></textarea></label>
+      <p id="transcribe-prompt-help" class="hint" data-i18n>These instructions apply when screenshot transcription is on. The resulting text is sent to the active chat.</p>
+      <p id="shared-prompts-help" class="hint" data-i18n>Clear a field and save to restore its default prompt.</p>
+      <div class="actions"><button id="save-base" class="secondary" data-i18n>Save instructions</button><span id="shared-prompts-status" class="hint inline" role="status" hidden></span></div>
+    </details>
+    <div class="links"><button class="link" data-goto="materials" data-i18n>Materials</button><button class="link" data-goto="shortcuts" data-i18n>Quick reply prompts</button></div>
+  </section>
+
+  <section id="page-history" class="page" hidden>
+    <h1 data-i18n>History</h1>
+    <p class="lead" data-i18n>Choose a conversation to pick up where you left off.</p>
+    <div role="search">
+      <div class="history-toolbar">
+        <input id="history-search" aria-controls="history-list" type="search" placeholder="Find text in chats, notes or transcripts" aria-label="Search history" data-i18n-attrs="aria-label,placeholder">
+        <div class="history-actions">
+          <button id="export" class="secondary" title="Export current chat" data-i18n-attrs="title" data-i18n>Current chat · TXT</button>
+          <button id="history-export" class="secondary" data-i18n>Export JSON…</button>
+          <button id="history-import" class="secondary" data-i18n>Import JSON…</button>
+          <button id="history-edit" class="secondary" aria-controls="history-list">Edit</button>
+        </div>
+      </div>
+      <div class="history-filters">
+        <label hidden><span data-i18n>Materials profile</span><select id="history-profile" aria-controls="history-list"></select></label>
+        <label hidden><input id="history-with-transcript-or-notes" type="checkbox" aria-controls="history-list"><span data-i18n>Only chats with a transcript or notes</span></label>
+      </div>
+    </div>
+    <details id="history-timing" class="card">
+      <summary data-i18n>Response time on screen</summary>
+      <p class="hint" data-i18n>Visible answers in the filtered chats. Automatic replies start at the end of speech. Other replies start at submission. Approval time is excluded.</p>
+      <div id="timing-data" aria-live="polite"></div>
+    </details>
+    <div id="history-edit-tools" class="history-toolbar" hidden>
+      <button id="history-select-all" class="secondary">Select all</button>
+      <button id="history-export-selected" class="secondary" data-i18n>Export JSON…</button>
+      <button id="history-delete" class="secondary danger" data-i18n>Delete selected</button>
+      <span id="history-selected" class="hint inline" role="status"></span>
+    </div>
+    <p id="history-status" class="hint" role="status" hidden></p>
+    <div id="history-list" aria-describedby="history-status" class="list"></div>
+  </section>
+
+  <section id="page-permissions" class="page" aria-labelledby="permissions-title" hidden>
+    <div id="setup-steps" class="setup-steps" hidden>
+      <button id="setup-access" type="button" data-i18n>1. Permissions</button>
+      <button id="setup-connection" type="button" data-i18n>2. Connection</button>
+    </div>
+    <div id="setup-provider" hidden>
+      <h1 id="setup-provider-title" tabindex="-1" data-i18n>Choose how to answer</h1>
+      <p class="lead" data-i18n>Speech is transcribed on this device. A cloud provider receives the text and files you send.</p>
+      <div class="card">
+        <label class="stack"><span data-i18n>Answer with</span><select id="setup-model"></select></label>
+        <p class="hint" id="setup-help"></p>
+        <button type="button" class="primary" id="setup-complete" data-i18n>Continue</button>
+      </div>
+    </div>
+    <div id="setup-permissions">
+    <h1 id="permissions-title" tabindex="-1" data-i18n>Permissions</h1>
+    <p id="permissions-intro" class="lead" data-i18n>You can type messages and attach files without these permissions.</p>
+    <div class="card">
+      <div class="permission-row">
+        <div>
+          <strong data-i18n>Microphone</strong>
+          <p class="hint" data-i18n>Required to record your voice.</p>
+          <p id="mic-permission-help" class="hint" hidden></p>
+        </div>
+        <span class="permission-state" id="mic-state" role="status"></span>
+        <button id="microphone-permission" type="button" class="secondary"></button>
+      </div>
+      <div class="permission-row">
+        <div>
+          <strong data-i18n>Screen access</strong>
+          <p class="hint" data-i18n>Required to capture screenshots.</p>
+          <p id="screen-permission-help" class="hint" hidden></p>
+        </div>
+        <span class="permission-state" id="screen-state" role="status"></span>
+        <button id="permissions" type="button" class="secondary"></button>
+      </div>
+    </div>
+    <p id="mac-audio-permission" class="hint" data-i18n hidden>macOS may ask for access to computer audio when you first start listening. You can manage this under Screen &amp; System Audio Recording.</p>
+    <div id="permissions-onboarding-actions" class="actions">
+      <button id="permissions-next" type="button" class="primary" data-i18n>Next</button>
+      <button id="finish-permissions" type="button" class="secondary" data-i18n>Skip</button>
+      <p class="hint" data-i18n>You can change permissions in Settings → General settings.</p>
+    </div>
+    <div id="permissions-settings-actions" class="actions" hidden>
+      <button type="button" class="secondary" data-goto="settings" data-i18n>Back to settings</button>
+    </div>
+    </div>
+  </section>
+
+  <section id="page-settings" class="page" hidden>
+    <div class="settings-head"><h1 data-i18n>Settings</h1><button id="close-settings" class="secondary" data-i18n>Back to Artёmio</button></div>
+    <nav class="settings-tabs" aria-label="Settings sections" data-i18n-attrs="aria-label">
+      <button data-settings="general" class="selected" data-i18n>General settings</button>
+      <button data-settings="account" data-i18n>Account</button>
+      <button data-settings="shortcuts" data-i18n>Keyboard shortcuts</button>
+      <button data-settings="guide" data-i18n>Guide</button>
+    </nav>
+    <div data-settings-page="general">
+      <div class="card" id="app-updates">
+        <h2 data-i18n>Application updates</h2>
+        <label class="row"><span data-i18n>Automatically check and download updates</span><input id="auto-updates" type="checkbox"></label>
+        <p id="update-status" class="hint" role="status"></p>
+        <div class="actions">
+          <button type="button" class="secondary" id="check-updates" data-i18n>Check for updates</button>
+          <button type="button" class="primary" id="install-update" hidden></button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 data-i18n>Interface</h2>
+        <label class="row"><span data-i18n>Interface language</span><select id="ui-locale"></select></label>
+        <label class="row">
+          <span data-i18n>Theme</span>
+          <select id="theme">
+            <option value="system" data-i18n>Same as system</option><option value="light" data-i18n>Light</option><option value="dark" data-i18n>Dark</option>
+          </select>
+        </label>
+        <label class="row">
+          <span data-i18n>Response language</span>
+          <select id="language">
+            <option value="Auto" data-i18n>Auto</option>
+            <option value="Interface" data-i18n>Same as interface</option>
+            <option value="English" data-i18n>English</option>
+            <option value="Russian" data-i18n>Russian</option>
+            <option value="French" data-i18n>French</option>
+            <option value="Spanish" data-i18n>Spanish</option>
+            <option value="German" data-i18n>German</option>
+            <option value="Italian" data-i18n>Italian</option>
+            <option value="Portuguese" data-i18n>Portuguese</option>
+          </select>
+        </label>
+      </div>
+      <div role="group" aria-labelledby="settings-permissions-title" class="card">
+        <div class="card-head permissions-settings-link">
+          <h2 id="settings-permissions-title" data-i18n>Permissions</h2>
+          <button type="button" class="secondary" data-goto="permissions" data-i18n>Manage permissions…</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 data-i18n>Privacy</h2>
+        <label class="row"><span data-i18n>Content protection</span><input type="checkbox" id="content-protection"></label>
+        <p id="protection-warning" class="hint warning" data-i18n>With protection off, the window can appear in screenshots and screen sharing.</p>
+        <p class="hint" id="privacy-help" data-i18n>Hides Artёmio from the Dock, menu bar, and Mission Control. Artёmio asks macOS to exclude the window from capture, but it may still appear during screen sharing.</p>
+        <label class="row"><span data-i18n>Keep focus in other apps</span><input type="checkbox" id="no-focus" aria-describedby="privacy-status"></label>
+        <p id="privacy-status" class="hint" role="status"></p>
+      </div>
+      <div class="card">
+        <h2 data-i18n>Audio</h2>
+        <label class="row">
+          <span data-i18n>Speech to text</span>
+          <select id="speech-to-text" aria-describedby="speech-to-text-help">
+            <option value="gigaam">GigaAM v4</option><option value="whisper">Whisper large-v3-turbo</option><option value="parakeet">Parakeet TDT v3</option><option value="codex" data-i18n>Codex dictation (online, experimental)</option>
+          </select>
+        </label>
+        <output for="speech-to-text" id="speech-to-text-help" aria-atomic="true" class="hint"></output>
+        <label class="row" id="whisper-language-row" hidden>
+          <span data-i18n>Speech language</span>
+          <select id="whisper-language">
+            <option value="auto" data-i18n>Auto</option><option value="ru" data-i18n>Russian</option><option value="en" data-i18n>English</option>
+          </select>
+        </label>
+        <label class="row"><span data-i18n>Microphone</span><select id="microphone"><option value="" data-i18n>System default microphone</option></select></label>
+        <div id="microphone-browser-settings" hidden>
+          <label class="row"><span data-i18n>Browser microphone (experimental)</span><select id="microphone-browser" aria-describedby="microphone-browser-help"></select></label>
+          <p id="microphone-browser-help" class="hint"></p>
+          <div class="actions">
+            <button id="export-browser-microphone" class="secondary" type="button" data-i18n>Save extension folder…</button>
+            <button id="setup-browser-microphone" class="secondary" type="button" data-i18n>Set up browser extension…</button>
+          </div>
+          <p id="browser-extension-saved" class="hint browser-extension-path" role="status" hidden></p>
+          <details class="browser-extension-guide">
+            <summary data-i18n>How to install the extension</summary>
+            <p class="hint" data-i18n>On macOS, Artёmio lets you select Google Chrome, Microsoft Edge, Yandex Browser, Brave, Opera, Opera GX, Opera Air, Vivaldi, Arc, Dia, Comet, or Chromium. To install from a folder, the browser must allow unpacked extensions.</p>
+            <ol class="hint" id="browser-extension-folder-guide">
+              <li data-i18n>Click “Save extension folder…” and choose where to save it.</li>
+              <li data-i18n>Select the browser above. Use “Set up browser extension…” to reopen its Extensions page.</li>
+              <li data-i18n>Turn on Developer mode, click “Load unpacked”, and select the saved Artёmio Microphone folder.</li>
+              <li data-i18n>Open Artёmio Microphone from the browser’s Extensions menu if the setup tab does not open on its own. Allow microphone access, close the tab, and start recording in Artёmio.</li>
+            </ol>
+            <ol class="hint" id="browser-extension-yandex-guide" hidden>
+              <li data-i18n>Click “Set up browser extension…” to open the extensions page and show Artёmio Microphone.crx in Finder.</li>
+              <li data-i18n>Drag Artёmio Microphone.crx from Finder into Yandex Browser. Confirm the installation if prompted.</li>
+              <li data-i18n>Open Artёmio Microphone in the Extensions menu and allow microphone access once. Close the setup tab and start recording in Artёmio.</li>
+            </ol>
+            <p class="hint" id="browser-extension-yandex-note" data-i18n hidden>Yandex Browser may disable extensions installed outside its supported stores.</p>
+          </details>
+        </div>
+        <label class="row"><span data-i18n>Computer audio</span><select id="audio-source"><option value="" data-i18n>All applications</option></select></label>
+        <div class="actions"><button type="button" id="refresh-apps" class="secondary" data-i18n>Choose an audio application…</button></div>
+        <label class="row"><span data-i18n>Echo suppression</span><input type="checkbox" id="echo-suppression" aria-describedby="echo-suppression-help"></label>
+        <p id="echo-suppression-help" class="hint" data-i18n>Reduce computer playback picked up by the microphone.</p>
+        <label class="row"><span data-i18n>Speaker diarization</span><input type="checkbox" id="diarization" aria-describedby="diarization-help"></label>
+        <p id="diarization-help" class="hint" data-i18n>Label speakers in computer audio. The first use downloads about 33 MB.</p>
+        <p id="audio-processing-status" class="hint" role="status" hidden></p>
+        <p id="audio-locked" class="hint" hidden data-i18n>Pause Listen in Artёmio to change audio sources.</p>
+      </div>
+      <div class="card">
+        <h2 data-i18n>Answers</h2>
+        <label class="row"><span data-i18n>Automatic replies</span><input type="checkbox" id="auto-reply" aria-describedby="auto-reply-help"></label>
+        <p id="auto-reply-help" class="hint" data-i18n>While listening, reply automatically after a pause in the conversation, once the transcript is ready.</p>
+        <div id="voice-output-settings" hidden>
+          <label class="row"><span data-i18n>Speak answers</span><input id="voice-enabled" type="checkbox"></label>
+          <label class="row"><span data-i18n>Audio output</span><select id="voice-output" aria-describedby="voice-output-help"><option value="" data-i18n>Default output device</option></select></label>
+          <p id="voice-output-help" class="hint" aria-live="polite"></p>
+          <div class="actions"><button id="refresh-voice-outputs" type="button" class="secondary" data-i18n>Refresh audio outputs</button></div>
+        </div>
+        <div class="setting-option">
+          <label class="row"><span data-i18n>Include screen with typed questions</span><input type="checkbox" id="screen-use" aria-describedby="screen-use-help"></label>
+          <p id="screen-use-help" class="hint" data-i18n>When you send a typed question without attachments, Artёmio takes a screenshot and sends it with your question.</p>
+        </div>
+        <div id="smart-row" class="setting-option">
+          <label class="row"><span data-i18n>Web research and higher reasoning</span><input type="checkbox" id="smart" aria-describedby="smart-help"></label>
+          <p id="smart-help" class="hint" data-i18n>In Artёmio chats, the model can look up sources online and spend more effort reasoning through your question.</p>
+        </div>
+        <div class="setting-option">
+          <label class="row"><span data-i18n>Generate notes when ending a session</span><input type="checkbox" id="auto-notes" aria-describedby="auto-notes-help"></label>
+          <p id="auto-notes-help" class="hint" data-i18n>When you end a session, Artёmio sends new transcript fragments and existing notes to the selected provider. With a cloud provider, this data leaves your device even if speech recognition is local.</p>
+        </div>
+        <div class="setting-option">
+          <label class="row"><span data-i18n>Preview before sending</span><input type="checkbox" id="preview-requests" aria-describedby="preview-help"></label>
+          <p id="preview-help" class="hint" data-i18n>Review questions, automatic replies, screenshots and notes before sending. Search uses local queries. GPT Live streams separately.</p>
+        </div>
+        <div class="setting-option">
+          <label class="row"><span data-i18n>Show request details under questions</span><input type="checkbox" id="request-details" aria-describedby="request-details-help"></label>
+          <p id="request-details-help" class="hint" data-i18n>See whether a screenshot was attached, how many transcript segments were included, and which mode was used. Expand the details to read the request text.</p>
+        </div>
+      </div>
+      <div class="card" id="profile-transfer">
+        <h2 data-i18n>Transfer profile</h2>
+        <p class="hint" data-i18n>Save chats, attachments, settings, modes and materials in one JSON file. Choose what to restore before importing.</p>
+        <p class="hint" data-i18n>The file is unencrypted. API keys, sign-ins and project access stay on this device.</p>
+        <div class="actions">
+          <button id="profile-export" class="secondary" data-i18n>Export profile</button>
+          <button id="profile-import" class="secondary" data-i18n>Import profile</button>
+        </div>
+        <p id="profile-status" class="hint" role="status" hidden></p>
+      </div>
+    </div>
+    <div data-settings-page="account" hidden>
+      <div class="card">
+        <h2 data-i18n>Answer provider</h2>
+        <label class="row"><span data-i18n>Provider</span><select id="provider"></select></label>
+        <dl id="account-details" class="account-details"></dl>
+        <p id="provider-help" class="hint"></p>
+        <div id="account-codex-profiles" hidden>
+          <label class="row"><span data-i18n>Codex profile</span><select id="account-codex-profile"></select></label>
+          <p class="hint" id="account-codex-profile-status" role="status"></p>
+          <div class="actions">
+            <button id="refresh-account-codex-profiles" class="secondary" data-i18n>Refresh profiles</button>
+            <button id="choose-codex-profile-folder" class="secondary" data-i18n>Choose profile folder…</button>
+          </div>
+        </div>
+        <div id="account-claude-profiles" hidden>
+          <label class="row"><span data-i18n>Claude profile</span><select id="account-claude-profile"></select></label>
+          <p class="hint" id="account-claude-profile-status" role="status"></p>
+          <div class="actions">
+            <button id="refresh-account-claude-profiles" class="secondary" data-i18n>Refresh profiles</button>
+            <button id="choose-account-claude-profile-folder" class="secondary" data-i18n>Choose profile folder…</button>
+          </div>
+        </div>
+        <div id="account-antigravity-profiles" hidden>
+          <label class="row"><span data-i18n>Antigravity profile</span><select id="account-antigravity-profile"></select></label>
+          <p class="hint" id="account-antigravity-profile-status" role="status"></p>
+          <div class="actions">
+            <button id="refresh-account-antigravity-profiles" class="secondary" data-i18n>Refresh profiles</button>
+            <button id="choose-account-antigravity-profile-folder" class="secondary" data-i18n>Choose profile folder…</button>
+          </div>
+        </div>
+        <form id="api-connection-form" novalidate hidden>
+          <label class="row"><span data-i18n>API address</span><input id="api-base-url" type="url" spellcheck="false" autocomplete="off" placeholder="http://localhost:8000/v1" aria-describedby="api-transport-help"></label>
+          <p id="api-transport-help" class="hint" data-i18n>External servers require HTTPS. For HTTP on a local network, enter a private IP address and confirm the warning.</p>
+          <p id="custom-api-help" class="hint" hidden data-i18n>Enter the address of a server that supports OpenAI Chat Completions.</p>
+          <label class="row"><span id="api-key-label" data-i18n>API key</span><input id="api-key" type="password" spellcheck="false" autocomplete="new-password"></label>
+          <p id="api-key-status" class="hint"></p>
+          <label class="row"><span data-i18n>Model ID (optional)</span><input id="api-model-id" type="text" spellcheck="false" autocomplete="off"></label>
+          <p class="hint" data-i18n>Enter a model ID to use a model that the server does not list.</p>
+          <div class="actions"><button id="save-api-connection" class="primary" type="submit" data-i18n>Save and connect</button><button id="remove-api-key" class="secondary" type="button" data-i18n>Remove API key</button></div>
+        </form>
+        <p id="account-help" class="hint"></p>
+        <div class="actions"><button id="open-provider-app" class="secondary" hidden></button><button id="reconnect" class="secondary" data-i18n>Reconnect</button><button id="codex-login" class="secondary" hidden data-i18n>Sign in to Codex in Terminal…</button><button id="claude-setup" class="secondary" hidden data-i18n>Set up Claude…</button><button id="claude-login" class="secondary" hidden data-i18n>Sign in to Claude in Terminal…</button><button id="antigravity-setup" class="secondary" hidden data-i18n>Set up Antigravity CLI…</button><button id="antigravity-login" class="secondary" hidden data-i18n>Sign in to Antigravity in Terminal…</button></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n>Answer model</h2>
+        <label class="row"><span data-i18n>Model</span><select id="answer-model"></select></label>
+        <label id="answer-effort-row" class="row"><span data-i18n>Reasoning effort</span><select id="answer-effort"></select></label>
+        <label id="answer-speed-row" class="row"><span data-i18n>Answer speed</span><select id="answer-speed"></select></label>
+        <p id="model-description" class="hint" hidden></p>
+        <p id="model-help" class="hint"></p>
+      </div>
+    </div>
+    <div data-settings-page="shortcuts" hidden>
+      <div class="card">
+        <h2 id="shortcut-heading" data-i18n>Keyboard shortcuts</h2>
+        <p id="shortcut-help" class="hint" data-i18n>Click a shortcut, hold its modifiers and press the final key. Press Esc to cancel or Backspace to disable the shortcut. Then save your changes.</p>
+        <div id="shortcut-fields" role="group" aria-labelledby="shortcut-heading" aria-describedby="shortcut-help"></div>
+        <div class="actions"><button type="button" id="save-shortcuts" class="primary" data-i18n>Save shortcuts</button><button type="button" id="reset-shortcuts" class="secondary" data-i18n>Restore defaults</button></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n>Quick reply prompts</h2>
+        <p class="hint" data-i18n>Quick replies send the prompt, new speech, queued images and the files saved with that reply. Leave the prompt blank to use the suggestion.</p>
+        <p class="hint" data-i18n>Attachments save automatically. You can add text files, code, office documents, EPUB and scans.</p>
+        <div id="quick-reply-fields"></div>
+        <div class="actions"><button id="save-quick-replies" class="secondary" data-i18n>Save quick replies</button></div>
+      </div>
+    </div>
+    <div data-settings-page="guide" hidden>
+      <div class="card">
+        <h2 data-i18n>Using Artёmio</h2>
+        <ol class="guide">
+          <li data-i18n>Start a session to record speech, or type a question at any time.</li>
+          <li data-i18n>Use Screenshot to queue an image from the selected monitor. Attach files with the paperclip.</li>
+          <li data-i18n>Send the question, queued images and new speech. Use the arrows below the answer to go back to earlier replies.</li>
+          <li data-i18n>End the session to stop recording and create notes if enabled.</li>
+        </ol>
+      </div>
+      <button class="link" data-goto="modes" data-i18n>Edit modes…</button>
+    </div>
+    <div class="actions">
+      <button id="open-about" type="button" class="secondary" aria-haspopup="dialog">
+        <svg aria-hidden="true" width="10" height="16" viewBox="0 0 10 16" fill="currentColor">
+          <circle cx="6.2" cy="3.1" r="1.2"/>
+          <path d="M2.3 6.3 6.6 5.5l-1.8 6.4c-.4 1.4.9 1.3 2.7-.4l.5.5c-1.1 1.3-2.3 2.1-3.6 2.1-1.2 0-1.7-.8-1.3-2.2l1.1-4.1c.2-.7 0-.9-.7-.9H2.2Z"/>
+        </svg>
+        <span data-i18n>About</span>
+      </button>
+    </div>
+  </section>
+</main>
+</div>
+<dialog id="transfer-dialog" aria-labelledby="transfer-title" aria-describedby="transfer-help">
+  <h2 id="transfer-title">Import chats</h2>
+  <p id="transfer-file" class="hint"></p>
+  <p id="transfer-help" class="hint"></p>
+  <div class="card-head">
+    <span id="transfer-count" role="status"></span>
+    <button id="transfer-chats" type="button" class="link">Select all</button>
+    <button id="transfer-all" type="button" class="link">Select all</button>
+  </div>
+  <div id="transfer-options"></div>
+  <label id="transfer-files-row"><input id="transfer-files" type="checkbox"><span data-i18n>Include attachments</span></label>
+  <p id="transfer-error" role="alert" hidden></p>
+  <div class="actions">
+    <button id="transfer-cancel" class="secondary" type="button" data-i18n>Cancel</button>
+    <button id="transfer-confirm" class="primary" type="button">Import selected</button>
+  </div>
+</dialog>
+<script src="../../shared/locales.js"></script><script src="../../shared/i18n.js"></script><script src="../../shared/answer-voice.js"></script>
+<script src="../shared/controls.js"></script>
+<script src="../shared/file-icon-theme.js"></script>
+<script src="../shared/file-icons.js"></script>
+<script src="transfer-view.js"></script><script src="history-view.js"></script><script src="mode-editor.js"></script><script src="materials-view.js"></script><script src="dashboard.js"></script>
+</body></html>

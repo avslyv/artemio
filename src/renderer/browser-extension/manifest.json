@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Artёmio Microphone",
+  "description": "Connects your browser microphone to Artёmio for local transcription.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAm8lEk7nUpxj71W7IUwxmRYoTKGCcPUWQUe0TJzp6en/Y6MjsQ8k7fDNxnoQW/EJk2i656B+OiZz6JJwkPL32L7oXOmlntlg2MtpuKVLeKeNWDIYa5WNV787O+LBE/dg05RwHHAQoA0gCbYsMm4EvJ3xw07K7Iww34NVLQBBISSl2tBJamN6dA6G0vDjH/MPvRYwianCQ7vGPkTPxuLql7KY05/8eouxcgsK+FDrQaKDgOjhl6C3NBEh/2RouDvaaS5+0zMhyiYc1VQ/tRpH34Si3jHX2aiBTVi2cnnzbz6lDOoexa3m+u2mnPxPzEmqkrkmNfVH58jRfwkdsmYF1OQIDAQAB",
+  "permissions": ["alarms", "nativeMessaging", "offscreen", "storage"],
+  "background": { "service_worker": "worker.js" },
+  "action": { "default_title": "Artёmio Microphone" },
+  "options_page": "setup.html"
+}

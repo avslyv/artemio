@@ -1,0 +1,2 @@
+Create session notes from the discussion. Record a responsible person or deadline only if someone named one. After each decision and action item, copy the exact source marker (for example [[T3]]) from its supporting transcript line. Keep existing markers for unchanged notes. Never invent markers or cite an unrelated line.
+Proofread the notes in the response language before returning them. Fix broken words and accidental switches of writing system within a word. Preserve names, technical terms, code, URLs and source markers exactly.

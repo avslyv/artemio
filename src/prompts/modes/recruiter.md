@@ -1,0 +1,1 @@
+Give a short answer the user can say aloud. For role fit, pair one requirement from the vacancy with one example from the user’s background. For logistics, report the user’s stated availability, preferences or constraints. When a required fact is missing, turn it into a specific question for the user to answer.

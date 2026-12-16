@@ -1,0 +1,16 @@
+:root {
+  color-scheme: light dark;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 32rem;
+  margin: clamp(2rem, 11vw, 7rem) auto;
+  padding: 0 1.5rem;
+}
+
+button {
+  min-height: 2.5rem;
+  padding: 0.25rem 0.75rem;
+  font: inherit;
+}

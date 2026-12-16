@@ -1,0 +1,12 @@
+{
+  "extends": "stylelint-config-recommended",
+  "rules": {
+    "no-descending-specificity": null
+  },
+  "overrides": [
+    {
+      "files": ["src/renderer/panel/panel.css"],
+      "rules": { "no-duplicate-selectors": null }
+    }
+  ]
+}

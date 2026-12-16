@@ -1,0 +1,15 @@
+:root {
+  --accent: #b7b6e9;
+  --accent-text: #16162a;
+  --accent-hover: #cdcbf4;
+  --focus: var(--accent);
+  --link: var(--accent-hover);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --accent: #514b84;
+    --accent-text: #fff;
+    --accent-hover: #413b70;
+  }
+}

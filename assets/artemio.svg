@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="1060" viewBox="89 104 1060 1060" role="img" aria-labelledby="title">
+  <title id="title">Artёmio</title>
+  <defs>
+    <path id="tile" d="M451 201H788C946 201 1047 304 1047 447V805C1047 959 946 1066 789 1066H451C294 1066 190 961 190 805V451C190 304 292 201 451 201Z"/>
+    <clipPath id="tile-clip">
+      <use href="#tile"/>
+    </clipPath>
+
+    <linearGradient id="glass" x1="370" y1="201" x2="777" y2="1066" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#eaeafb"/>
+      <stop offset=".31" stop-color="#b9b7fa"/>
+      <stop offset=".60" stop-color="#8f98f4"/>
+      <stop offset=".82" stop-color="#959ff1"/>
+      <stop offset="1" stop-color="#c1b6f9"/>
+    </linearGradient>
+    <radialGradient id="pearl" gradientUnits="userSpaceOnUse" gradientTransform="translate(285 251) rotate(17) scale(880 386)" cx="0" cy="0" r="1">
+      <stop stop-color="#fff8f5"/>
+      <stop offset=".44" stop-color="#fff6f5" stop-opacity=".72"/>
+      <stop offset=".74" stop-color="#f8f2ff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#fff6f5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="blue" gradientUnits="userSpaceOnUse" gradientTransform="translate(383 925) rotate(-21) scale(548 399)" cx="0" cy="0" r="1">
+      <stop stop-color="#679cf1"/>
+      <stop offset=".55" stop-color="#76a4f6" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#8bbafc" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="left-wash" gradientUnits="userSpaceOnUse" gradientTransform="translate(188 752) scale(385 464)" cx="0" cy="0" r="1">
+      <stop stop-color="#c5d5ff" stop-opacity=".64"/>
+      <stop offset="1" stop-color="#c5d5ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violet" gradientUnits="userSpaceOnUse" gradientTransform="translate(1085 573) rotate(8) scale(475 427)" cx="0" cy="0" r="1">
+      <stop stop-color="#b59af9"/>
+      <stop offset=".52" stop-color="#ad94fa" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#a290f7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="indigo" gradientUnits="userSpaceOnUse" gradientTransform="translate(742 593) rotate(12) scale(281 294)" cx="0" cy="0" r="1">
+      <stop stop-color="#7788f0" stop-opacity=".87"/>
+      <stop offset="1" stop-color="#7788f0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="depth" gradientUnits="userSpaceOnUse" gradientTransform="translate(627 742) rotate(27) scale(299 245)" cx="0" cy="0" r="1">
+      <stop stop-color="#5367ca" stop-opacity=".89"/>
+      <stop offset=".50" stop-color="#596cc9" stop-opacity=".64"/>
+      <stop offset="1" stop-color="#676dcb" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="base-light" gradientUnits="userSpaceOnUse" gradientTransform="translate(609 1129) scale(642 283)" cx="0" cy="0" r="1">
+      <stop stop-color="#c4d2ff" stop-opacity=".84"/>
+      <stop offset="1" stop-color="#c2d0ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lilac" gradientUnits="userSpaceOnUse" gradientTransform="translate(1004 1032) scale(438 231)" cx="0" cy="0" r="1">
+      <stop stop-color="#ccaffe" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#ccaffe" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="321" y1="216" x2="885" y2="1058" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff" stop-opacity=".84"/>
+      <stop offset=".45" stop-color="#edf4ff" stop-opacity=".49"/>
+      <stop offset=".75" stop-color="#d8e6ff" stop-opacity=".31"/>
+      <stop offset="1" stop-color="#f8dfff" stop-opacity=".65"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="441" y1="408" x2="825" y2="932" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fcfafb"/>
+      <stop offset=".36" stop-color="#f1f0fc"/>
+      <stop offset=".66" stop-color="#deddf8"/>
+      <stop offset="1" stop-color="#f3eafd"/>
+    </linearGradient>
+    <radialGradient id="left-light" gradientUnits="userSpaceOnUse" gradientTransform="translate(374 846) scale(414 422)" cx="0" cy="0" r="1">
+      <stop stop-color="#f0f3fd" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#f0f3fd" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wave" x1="582" y1="675" x2="655" y2="838" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fffefd"/>
+      <stop offset="1" stop-color="#dedcf9"/>
+    </linearGradient>
+
+    <filter id="shadow" filterUnits="userSpaceOnUse" x="92" y="106" width="1054" height="1056" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="25"/>
+    </filter>
+    <filter id="edge-glow" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+    <path id="letter" d="M619 357C659 357 692 379 711 421L888 795C900 820 907 835 907 851C907 880 887 895 856 895C827 895 809 882 795 852C756 767 706 668 651 569C640 549 631 539 619 539C606 539 597 549 586 569C532 668 482 767 443 852C429 882 411 895 382 895C351 895 331 880 331 851C331 835 338 820 350 795L528 421C548 379 579 357 619 357Z"/>
+  </defs>
+
+  <use href="#tile" transform="translate(0 26)" fill="#a3a6b8" stroke="#a3a6b8" stroke-width="24" opacity=".77" filter="url(#shadow)"/>
+  <g clip-path="url(#tile-clip)">
+    <use href="#tile" fill="url(#glass)"/>
+    <use href="#tile" fill="url(#pearl)"/>
+    <use href="#tile" fill="url(#blue)"/>
+    <use href="#tile" fill="url(#left-wash)"/>
+    <use href="#tile" fill="url(#violet)"/>
+    <use href="#tile" fill="url(#indigo)"/>
+    <use href="#tile" fill="url(#depth)"/>
+    <use href="#tile" fill="url(#base-light)"/>
+    <use href="#tile" fill="url(#lilac)"/>
+    <use href="#tile" fill="none" stroke="url(#rim)" stroke-width="31" filter="url(#edge-glow)"/>
+    <use href="#tile" fill="none" stroke="url(#rim)" stroke-width="3" opacity=".68"/>
+  </g>
+  <use href="#letter" fill="url(#mark)"/>
+  <use href="#letter" fill="url(#left-light)"/>
+  <use href="#letter" fill="none" stroke="#fffaff" stroke-opacity=".43" stroke-width="1.5"/>
+  <g fill="url(#wave)">
+    <rect x="525" y="730" width="24" height="51" rx="12"/>
+    <rect x="565" y="705" width="25" height="98" rx="12.5"/>
+    <rect x="607" y="670" width="25" height="162" rx="12.5"/>
+    <rect x="648" y="705" width="25" height="98" rx="12.5"/>
+    <rect x="689" y="730" width="25" height="51" rx="12.5"/>
+  </g>
+</svg>

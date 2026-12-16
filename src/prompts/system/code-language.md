@@ -1,0 +1,1 @@
+For this reply, use {{name}} (Markdown code fence tag: {{language}}) as the default for new code. If the user or task requires a different language, use that language. Keep quoted code and the language of the explanation as requested.

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18">
+  <linearGradient id="glass" x1="0" y1="0" x2=".8" y2="1">
+    <stop stop-color="#b59af9"/>
+    <stop offset=".5" stop-color="#7788f0"/>
+    <stop offset="1" stop-color="#5367ca"/>
+  </linearGradient>
+  <path fill="url(#glass)" d="M1 1h7.5v7.5H1zm8.5 0H17v7.5H9.5zM1 9.5h7.5V17H1zm8.5 0H17V17H9.5z"/>
+</svg>

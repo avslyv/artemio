@@ -1,0 +1,37 @@
+@import url('accent.css');
+@import url('text-selection.css');
+@import url('window-base.css');
+
+:root {
+  color: var(--text);
+  --bg: #090c0d;
+  --panel: #11161a;
+  --raised: #182026;
+  --text: rgb(var(--ink) / .92);
+  --muted: rgb(var(--ink) / .55);
+  --line: rgb(var(--ink) / .09);
+  --field-line: #ffffff1f;
+  --danger: #ff8a80;
+  --warning: #f4a8a0;
+  --error-bg: #3a1715;
+  --error-line: #ff8a8040;
+  --error-text: #ffd7d3;
+  --connected: #5fd38d;
+  --granted: #8ad6aa;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f6f7f8;
+    --panel: #fff;
+    --raised: #eef1f3;
+    --muted: #59636b;
+    --field-line: #bcc5cc;
+    --danger: #a62628;
+    --warning: #9c3d33;
+    --error-bg: #fff1ee;
+    --error-line: #e7b5b0;
+    --error-text: #922b27;
+    --connected: #24854e;
+    --granted: #20693e;
+  }
+}

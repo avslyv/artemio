@@ -1,0 +1,36 @@
+/* The dashboard and panel fill the viewport and scroll inside their content panes. */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+button, select, textarea {
+  font: inherit;
+}
+
+button {
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  cursor: pointer;
+}
+
+.file-icon {
+  vertical-align: middle;
+  margin-inline-end: 5px;
+}
+
+[hidden] {
+  display: none !important;
+}

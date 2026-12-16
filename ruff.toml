@@ -1,0 +1,5 @@
+target-version = "py312"
+cache-dir = ".build/ruff-cache"
+
+[lint]
+select = ["E9", "F", "I", "B", "UP", "SIM", "RUF"]
