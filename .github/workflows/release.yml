@@ -189,7 +189,7 @@ jobs:
           pattern: desktop-*
           merge-multiple: true
           path: dist
-      - name: Verify the nine files and generate SHA256SUMS
+      - name: Verify the files and prepare checksums and release notes
         shell: bash
         working-directory: dist
         env:
@@ -218,6 +218,14 @@ jobs:
           test "${#entries[@]}" = "${#files[@]}"
           sha256sum -- "${files[@]}" > SHA256SUMS
           sha256sum --check SHA256SUMS
+
+          # Read the template from the built commit and keep the notes out of the assets.
+          repository="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          download="$repository/releases/download/v$VERSION"
+          notes="$RUNNER_TEMP/release-notes.md"
+          unzip -p "artemio-$VERSION-source.zip" docs/release-notes.md |
+            sed -e "s|{{version}}|$VERSION|g" -e "s|{{repository}}|$repository|g" -e "s|{{download}}|$download|g" > "$notes"
+          test -s "$notes"
       - name: Ensure the tag points to the built commit and create the draft
         shell: bash
         working-directory: dist
@@ -249,7 +257,7 @@ jobs:
             exit 1
           fi
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
-            --title "Artёmio $TAG" --generate-notes ./*
+            --title "Artёmio $TAG" --notes-file "$RUNNER_TEMP/release-notes.md" --generate-notes ./*
           release=$(releases)
           jq -e '.draft and (.assets | length == 10) and all(.assets[]; .state == "uploaded")' <<< "$release" >/dev/null
           diff -u <(printf '%s\n' * | sort) <(jq -r '.assets[].name' <<< "$release" | sort)

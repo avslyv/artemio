@@ -25,6 +25,8 @@ Both methods run **Create release**, which runs the JavaScript and Swift tests, 
 | Windows | x64 installer and portable ZIPs for x64 and ARM64 |
 | Linux | DEB and tar.gz for x64 and ARM64 |
 
+Both triggers fill in the [release notes template](release-notes.md). The workflow replaces `{{version}}` with the version number without the leading `v`, `{{repository}}` with the repository URL and `{{download}}` with the download URL prefix for that version. GitHub appends the generated changelog. You can edit the draft before publishing. The download links become public when you publish the release.
+
 Review the ten attachments and the release notes in **Releases**. Click **Publish release** when ready. If an upload fails partway through, review and discard only the incomplete draft before rerunning the workflow. The workflow leaves existing releases untouched.
 
 Each macOS build uses a fresh self-signed certificate without notarization. macOS may ask for permissions again after you replace the app. Windows builds are unsigned. The in-app update feed is disabled by default.

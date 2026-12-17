@@ -42,7 +42,7 @@ test('each target carries component, icon and runtime notices separately from pr
     }
     assert.equal(archive.getEntry('package.json').header.fileAttr, 0o644);
     for (const file of ['package.json', 'package-lock.json', 'requirements.lock', 'Makefile', 'LICENSE',
-      '.github/workflows/test.yml', '.github/workflows/release.yml',
+      '.github/workflows/test.yml', '.github/workflows/release.yml', 'docs/release-notes.md',
       'scripts/build.cjs', 'scripts/build-linux.cjs', 'scripts/build-windows.cjs', 'scripts/package-source.cjs',
       'src/main/about.cjs', 'native/macos/Entry.swift', 'native/windows/Capture.csproj']) {
       assert.deepEqual(archive.readFile(file), await fs.readFile(join(root, file)), file);

@@ -11,6 +11,14 @@ const { configureRelease, windowsSign, validateRelease } = require('./release.cj
 const installer = process.argv.includes('--installer');
 const run = (command, args, options) => execFileSync(command, args, { stdio: 'inherit', cwd: project, ...options });
 
+function windowsZipCommand(folder, archive, systemRoot = process.env.SystemRoot) {
+  // Git Bash puts GNU tar ahead of Windows bsdtar. GNU tar treats D: as a remote host.
+  const cwd = path.win32.dirname(folder);
+  const outputName = path.win32.relative(cwd, archive).replaceAll('\\', '/');
+  const tar = path.win32.join(systemRoot, 'System32', 'tar.exe');
+  return [tar, ['--format=zip', '-cf', outputName, path.win32.basename(folder)], { cwd }];
+}
+
 async function main() {
   if (!['x64', 'arm64'].includes(arch)) throw new Error('Choose a Windows architecture: x64 or arm64.');
   if (installer && arch !== 'x64') throw new Error('The Windows installer targets x64.');
@@ -55,9 +63,11 @@ async function main() {
     }
     const archive = path.join(output, `${APP_ID}-${APP_VERSION}-windows-${arch}.zip`);
     const temporaryArchive = path.join(stage, path.basename(archive));
-    const zip = process.platform === 'win32' ? ['tar.exe', ['-a', '-cf', temporaryArchive, path.basename(folder)]]
-      : ['zip', ['-q', '-r', temporaryArchive, path.basename(folder)]];
-    run(zip[0], zip[1], { cwd: path.dirname(folder) });
+    if (process.platform === 'win32') {
+      run(...windowsZipCommand(folder, temporaryArchive));
+    } else {
+      run('zip', ['-q', '-r', temporaryArchive, path.basename(folder)], { cwd: path.dirname(folder) });
+    }
     await fs.rename(temporaryArchive, archive);
     await publish?.(archive);
     console.log(`Built ${archive}`);
@@ -66,4 +76,6 @@ async function main() {
   }
 }
 
-main().catch(error => { console.error(error.message); process.exitCode = 1; });
+if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
+
+module.exports = { windowsZipCommand };
