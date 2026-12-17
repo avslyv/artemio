@@ -6,9 +6,14 @@ The button appears once the [release workflow](../.github/workflows/release.yml)
 
 1. Open **Actions → Create release → Run workflow**.
 2. Select the branch to build, usually `main`.
-3. Enter `0.1.0` or `v0.1.0` and click **Run workflow**. The version must match both `package.json` and `package-lock.json` in the selected commit.
+3. Enter `0.1.0` or `v0.1.0`. The version must match both `package.json` and `package-lock.json` in the selected commit.
+4. Leave all platforms checked for a full build. To retry a Windows packaging fix, for example, keep only **Build Windows** checked. Select at least one platform and click **Run workflow**.
 
-Once the tests and file checks pass, GitHub tags the exact commit used for the builds as `v0.1.0` and prepares a draft. The tag is visible immediately. A retry can reuse a tag only if it points to the same commit.
+For each unchecked platform, the workflow looks for the newest complete set of packages from a previous manual run on the same branch. A failed run can still supply packages for platforms that succeeded. Each platform's architectures must come from one run. Artifacts expire after three days. Check the run summary for the original runs and commits.
+
+Reuse requires the same version and an ancestor commit with compatible build inputs. Changes to shared code, dependencies or version manifests require a full rebuild. If no compatible packages are available, the workflow stops before building and lists the platforms to check on the next run.
+
+After the tests and file checks pass, GitHub tags the selected commit as `v0.1.0` and prepares a draft. The tag is visible immediately. A retry can reuse a tag only if it points to the same commit.
 
 You can also trigger a build by pushing a new tag from your terminal. Use either method once per version.
 
@@ -17,7 +22,7 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-Both methods run **Create release**, which runs the JavaScript and Swift tests, builds eight packages, copies the source ZIP from the macOS app and writes `SHA256SUMS` for those nine files.
+A tag push always builds every platform. Both methods run the JavaScript and Swift tests. The draft includes eight packages, a source ZIP from the selected commit and a fresh `SHA256SUMS` for all nine files. Each reused package retains its original embedded source ZIP.
 
 | Platform | Assets |
 | --- | --- |

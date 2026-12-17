@@ -109,7 +109,7 @@ Demo timing is illustrative. Actual response times depend on your API provider o
 
 ## Quick start
 
-1. Install or build for [macOS](#macos-requirements), [Windows](#windows) or [Linux](#linux). On first launch, choose whether to allow microphone and screen access. Select **Next** to choose a provider or **Skip** to go straight to **Home**. After setup, the default speech model is **GigaAM v4** (about 242 MB).
+1. Install or build for [macOS](#macos-requirements), [Windows](#windows) or [Linux](#linux). If your Mac blocks the app, [check your security settings](#first-launch-on-macos). On first launch, choose whether to allow microphone and screen access. Select **Next** to choose a provider or **Skip** to go straight to **Home**. After setup, the default speech model is **GigaAM v4** (about 242 MB).
 2. In **Dashboard → Settings → Account**, [connect a model](#connect-models). For local answers, start Ollama or LM Studio on this computer and choose a downloaded chat model. For screenshots, choose a model with image support.
 3. On **Home**, choose **New meeting** or **Continue project chat**. Select the materials profile next to the mode in the floating panel.
 4. Choose **Quick settings → Check audio**. With everyone’s permission, click **Start session**. Try asking “How can I suggest a different deadline politely?” and click **Send**. Artёmio uses the latest exchange to suggest a reply. To save decisions afterward, select **Session → Generate notes**.
@@ -234,6 +234,20 @@ To build the portable app, run `npm ci` with Node.js 22.12 or newer, then `npm r
   - [Claude Code](https://code.claude.com/docs/en/quickstart), with an available local sign-in or configured API provider.
   - [Antigravity CLI](https://antigravity.google/docs/cli/getting-started/), with a Google account signed in to the selected CLI profile.
 - Internet access for cloud providers and the first download of a local speech model.
+
+### First launch on macOS
+
+Download the macOS ZIP from [Artёmio releases on GitHub](https://github.com/avslyv/artemio/releases), unzip it and move Artёmio to **Applications**. Double-click the app to open it.
+
+We sign the GitHub build ourselves and don’t submit it to Apple for notarization. On first launch, macOS may say it can’t verify the app or its developer. Continue only if you trust the source and are sure the file hasn’t been modified.
+
+1. Dismiss the alert and open **System Settings → Privacy & Security**.
+2. Scroll down to **Security** and click **Open Anyway** next to the message about Artёmio. The button is available for about an hour after you try to open the app.
+3. Confirm that you want to open Artёmio. If prompted, enter your password or use Touch ID.
+
+**If your Mac only allows apps from the App Store**, you can select **App Store and identified developers** in the same section. This change may require an administrator password and applies to all apps. You may still need to approve Artёmio separately.
+
+**If macOS says the app is damaged or will harm your Mac, don’t open it.** [Apple’s guide to macOS security alerts](https://support.apple.com/en-us/102445)
 
 ## Build and run
 

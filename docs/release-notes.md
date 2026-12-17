@@ -18,6 +18,10 @@
 
 ### Before installing
 
-The macOS app is self-signed and has not been notarized by Apple. The Windows builds are unsigned. Your system may warn you or block the app on first launch. Automatic updates are disabled.
+**macOS.** The app is self-signed and Apple hasn’t notarized it. If macOS can’t verify the app on first launch and you trust this download, go to **System Settings → Privacy & Security** and click **Open Anyway** next to Artёmio. Don’t open the app if macOS reports damage or malware. [First launch on macOS](https://avslyv.github.io/getartemio/guide/#first-launch-on-macos) · [Первый запуск на macOS](https://avslyv.github.io/getartemio/ru/guide/#first-launch-on-macos)
+
+**Windows.** The builds are unsigned. Windows may warn you or block the app on first launch.
+
+Automatic updates are disabled.
 
 [Website](https://avslyv.github.io/getartemio/) · [User guide](https://avslyv.github.io/getartemio/guide/) · [Руководство на русском](https://avslyv.github.io/getartemio/ru/guide/) · [Report a bug]({{repository}}/issues/new) · [AGPL-3.0-only]({{repository}}/blob/v{{version}}/LICENSE)
