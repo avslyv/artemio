@@ -1,12 +1,12 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { execFileSync, spawnSync } = require('node:child_process');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs/promises');
 const { tmpdir } = require('node:os');
-const { join, win32 } = require('node:path');
+const { join } = require('node:path');
 const AdmZip = require('adm-zip');
-const { windowsZipCommand } = require('../scripts/build-windows.cjs');
-const { APP_NAME } = require('../src/shared/branding.cjs');
+const { createWindowsZip } = require('../scripts/build-windows.cjs');
+const { APP_NAME, APP_ID, CAPTURE_BINARY, SOURCE_ARCHIVE } = require('../src/shared/branding.cjs');
 
 async function temporaryDirectory(t) {
   const dir = await fs.mkdtemp(join(tmpdir(), 'artemio-release-'));
@@ -15,29 +15,39 @@ async function temporaryDirectory(t) {
 }
 
 for (const arch of ['x64', 'arm64']) {
-  test(`portable Windows ${arch} uses system bsdtar and a drive-free ZIP path`, async t => {
-    const root = 'D:\\a\\artemio\\artemio\\.build\\windows';
-    const folder = `${APP_NAME}-win32-${arch}`;
-    const name = `artemio-0.1.0-windows-${arch}.zip`;
-    const [command, args, options] = windowsZipCommand(
-      win32.join(root, folder), win32.join(root, 'stage-abc', name), 'C:\\Windows',
-    );
-    assert.equal(command, 'C:\\Windows\\System32\\tar.exe');
-    assert.equal(options.cwd, root);
-    assert.deepEqual(args, ['--format=zip', '-cf', 'stage-abc/' + name, folder]);
-
-    const tar = process.platform === 'win32' ? command : 'bsdtar';
-    if (spawnSync(tar, ['--version']).status !== 0) return t.diagnostic('bsdtar unavailable for round trip');
+  test(`portable Windows ${arch} preserves the Unicode app folder and nested files`, async t => {
     const cwd = await temporaryDirectory(t);
-    await fs.mkdir(join(cwd, 'stage-abc'));
-    await fs.mkdir(join(cwd, folder));
-    await fs.writeFile(join(cwd, folder, 'artemio.exe'), arch);
-    execFileSync(tar, args, { cwd });
-    const zip = new AdmZip(join(cwd, 'stage-abc', name));
-    const exe = zip.getEntries().find(entry => entry.entryName.normalize('NFC') === folder + '/artemio.exe');
-    assert.equal(exe.getData().toString(), arch);
+    const root = `${APP_NAME}-win32-${arch}`.normalize('NFC');
+    const folder = join(cwd, 'Сборки Windows', root.normalize('NFD'));
+    const files = new Map([
+      [`${APP_ID}.exe`, Buffer.from(arch)],
+      [`resources/${CAPTURE_BINARY}.exe`, Buffer.from([0, 1, 255])],
+      [`resources/app/${SOURCE_ARCHIVE}`, Buffer.from('source')],
+      ['resources/app/данные/тест.txt', Buffer.from('текст')],
+    ]);
+    await fs.mkdir(join(folder, 'resources', 'app', 'данные'), { recursive: true });
+    await fs.writeFile(join(cwd, 'Сборки Windows', 'outside.txt'), 'exclude me');
+    for (const [name, data] of files) await fs.writeFile(join(folder, name), data);
+
+    const zip = new AdmZip(createWindowsZip(folder));
+    const entries = zip.getEntries().filter(entry => !entry.isDirectory);
+    const expected = [...files.keys()].map(name => `${root}/${name}`);
+    assert.deepEqual(entries.map(entry => entry.entryName).sort(), expected.sort());
+    for (const [name, data] of files) assert.deepEqual(zip.readFile(`${root}/${name}`), data);
   });
 }
+
+test('portable Windows packaging rejects missing or empty required files', async t => {
+  const folder = await temporaryDirectory(t);
+  await fs.mkdir(join(folder, 'resources', 'app'), { recursive: true });
+  for (const name of [`${APP_ID}.exe`, `resources/${CAPTURE_BINARY}.exe`, `resources/app/${SOURCE_ARCHIVE}`]) {
+    const expected = { message: `Missing or empty file in Windows ZIP: ${name}` };
+    assert.throws(() => createWindowsZip(folder), expected);
+    await fs.writeFile(join(folder, name), '');
+    assert.throws(() => createWindowsZip(folder), expected);
+    await fs.writeFile(join(folder, name), 'content');
+  }
+});
 
 test('only unchanged hosted runner dependencies may contain upstream home paths', {
   skip: process.platform === 'win32',

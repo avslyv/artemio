@@ -2,7 +2,8 @@ const { bundledClaude, copyNotices } = require('./package-notices.cjs');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { APP_NAME, APP_ID, APP_VERSION, CAPTURE_BINARY } = require('../src/shared/branding.cjs');
+const AdmZip = require('adm-zip');
+const { APP_NAME, APP_ID, APP_VERSION, CAPTURE_BINARY, SOURCE_ARCHIVE } = require('../src/shared/branding.cjs');
 
 const project = path.resolve(__dirname, '..');
 const output = path.join(project, '.build', 'windows');
@@ -11,12 +12,18 @@ const { configureRelease, windowsSign, validateRelease } = require('./release.cj
 const installer = process.argv.includes('--installer');
 const run = (command, args, options) => execFileSync(command, args, { stdio: 'inherit', cwd: project, ...options });
 
-function windowsZipCommand(folder, archive, systemRoot = process.env.SystemRoot) {
-  // Git Bash puts GNU tar ahead of Windows bsdtar. GNU tar treats D: as a remote host.
-  const cwd = path.win32.dirname(folder);
-  const outputName = path.win32.relative(cwd, archive).replaceAll('\\', '/');
-  const tar = path.win32.join(systemRoot, 'System32', 'tar.exe');
-  return [tar, ['--format=zip', '-cf', outputName, path.win32.basename(folder)], { cwd }];
+function createWindowsZip(folder) {
+  // Keep the packager's Unicode directory name out of shell and tar argument parsing.
+  const root = path.basename(folder).normalize('NFC');
+  const zip = new AdmZip();
+  zip.addLocalFolder(folder, root);
+  const bytes = zip.toBuffer();
+  const archive = new AdmZip(bytes);
+  for (const name of [`${APP_ID}.exe`, `resources/${CAPTURE_BINARY}.exe`, `resources/app/${SOURCE_ARCHIVE}`]) {
+    const entry = archive.getEntry(`${root}/${name}`);
+    if (!entry?.header.size) throw new Error(`Missing or empty file in Windows ZIP: ${name}`);
+  }
+  return bytes;
 }
 
 async function main() {
@@ -63,11 +70,7 @@ async function main() {
     }
     const archive = path.join(output, `${APP_ID}-${APP_VERSION}-windows-${arch}.zip`);
     const temporaryArchive = path.join(stage, path.basename(archive));
-    if (process.platform === 'win32') {
-      run(...windowsZipCommand(folder, temporaryArchive));
-    } else {
-      run('zip', ['-q', '-r', temporaryArchive, path.basename(folder)], { cwd: path.dirname(folder) });
-    }
+    await fs.writeFile(temporaryArchive, createWindowsZip(folder));
     await fs.rename(temporaryArchive, archive);
     await publish?.(archive);
     console.log(`Built ${archive}`);
@@ -78,4 +81,4 @@ async function main() {
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
 
-module.exports = { windowsZipCommand };
+module.exports = { createWindowsZip };
