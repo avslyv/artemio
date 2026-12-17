@@ -1,6 +1,13 @@
-name: Draft release
+name: Create release
+run-name: Draft Artёmio ${{ inputs.version || github.ref_name }}
 
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version from package.json (e.g. 0.1.0 or v0.1.0)'
+        type: string
+        required: true
   push:
     tags: ['v*']
 
@@ -8,37 +15,54 @@ permissions:
   contents: read
 
 concurrency:
-  group: draft-${{ github.ref }}
+  # Serialize the button and a pushed tag for the same version.
+  group: >-
+    draft-${{ github.event_name == 'push' && github.ref_name ||
+    startsWith(inputs.version, 'v') && inputs.version || format('v{0}', inputs.version) }}
   cancel-in-progress: false
 
 jobs:
   version:
-    if: github.event.created && !github.event.deleted
+    if: github.event_name == 'workflow_dispatch' || (github.event.created && !github.event.deleted)
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.check.outputs.version }}
+      tag: ${{ steps.check.outputs.tag }}
       commit: ${{ steps.check.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Match the tag to both manifests
+      - name: Match the requested version to both manifests
         id: check
         shell: bash
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          version=$(jq -er '.version' package.json)
-          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ || "$GITHUB_REF_NAME" != "v$version" ]]; then
-            echo "::error::Use a vX.Y.Z tag matching package.json"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            version="${REQUESTED_VERSION#v}"
+          else
+            version="${GITHUB_REF_NAME#v}"
+          fi
+          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Use X.Y.Z or vX.Y.Z, for example 0.1.0"
             exit 1
           fi
+          jq -e --arg v "$version" '.version == $v' package.json >/dev/null || {
+            echo "::error::The requested version must match package.json on the selected commit"
+            exit 1
+          }
           jq -e --arg v "$version" '.version == $v and .packages[""].version == $v' package-lock.json >/dev/null || {
             echo "::error::Update both versions in package-lock.json"
             exit 1
           }
           commit=$(git rev-parse HEAD)
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          {
+            echo "version=$version"
+            echo "tag=v$version"
+            echo "commit=$commit"
+          } >> "$GITHUB_OUTPUT"
 
   tests:
     needs: version
@@ -67,6 +91,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.version.outputs.commit }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -193,30 +218,38 @@ jobs:
           test "${#entries[@]}" = "${#files[@]}"
           sha256sum -- "${files[@]}" > SHA256SUMS
           sha256sum --check SHA256SUMS
-      - name: Create a draft and verify all ten attachments
+      - name: Ensure the tag points to the built commit and create the draft
         shell: bash
         working-directory: dist
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
           COMMIT: ${{ needs.version.outputs.commit }}
         run: |
           set -euo pipefail
           repo="repos/$GITHUB_REPOSITORY"
-          tag="$GITHUB_REF_NAME"
-          if [[ "$(gh api "$repo/commits/tags/$tag" --jq .sha)" != "$COMMIT" ]]; then
-            echo "::error::The tag changed during the build"
-            exit 1
-          fi
           releases() {
-            gh api --paginate "$repo/releases?per_page=100" | jq --arg tag "$tag" '.[] | select(.tag_name == $tag)'
+            gh api --paginate "$repo/releases?per_page=100" | jq --arg tag "$TAG" '.[] | select(.tag_name == $tag)'
           }
           existing=$(releases)
           if [[ -n "$existing" ]]; then
-            echo "::error::A draft or release already exists for $tag. Review it in Releases."
+            echo "::error::A draft or release already exists for $TAG. Review it in Releases."
             exit 1
           fi
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
-            --title "Artёmio $tag" --generate-notes ./*
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            # A retry may find a tag from an earlier attempt. Never move or delete it.
+            ref="refs/tags/$TAG"
+            exists=$(gh api "$repo/git/matching-refs/tags/$TAG" | jq --arg ref "$ref" 'any(.[]; .ref == $ref)')
+            if [[ "$exists" == false ]]; then
+              gh api --method POST "$repo/git/refs" -f ref="$ref" -f sha="$COMMIT" --silent
+            fi
+          fi
+          if [[ "$(gh api "$repo/commits/tags/$TAG" --jq .sha)" != "$COMMIT" ]]; then
+            echo "::error::$TAG is missing or points to a different commit"
+            exit 1
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+            --title "Artёmio $TAG" --generate-notes ./*
           release=$(releases)
           jq -e '.draft and (.assets | length == 10) and all(.assets[]; .state == "uploaded")' <<< "$release" >/dev/null
           diff -u <(printf '%s\n' * | sort) <(jq -r '.assets[].name' <<< "$release" | sort)

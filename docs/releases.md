@@ -2,14 +2,22 @@
 
 ## Draft releases with GitHub Actions
 
-Push the commit containing the [release workflow](../.github/workflows/release.yml) to GitHub first. Make sure the version matches in `package.json` and `package-lock.json`. To build version `0.1.0`, run these commands from the commit you want to release.
+The button appears once the [release workflow](../.github/workflows/release.yml) is on the default branch on GitHub.
+
+1. Open **Actions → Create release → Run workflow**.
+2. Select the branch to build, usually `main`.
+3. Enter `0.1.0` or `v0.1.0` and click **Run workflow**. The version must match both `package.json` and `package-lock.json` in the selected commit.
+
+Once the tests and file checks pass, GitHub tags the exact commit used for the builds as `v0.1.0` and prepares a draft. The tag is visible immediately. A retry can reuse a tag only if it points to the same commit.
+
+You can also trigger a build by pushing a new tag from your terminal. Use either method once per version.
 
 ```sh
 git tag v0.1.0
 git push origin v0.1.0
 ```
 
-The **Draft release** workflow runs when GitHub receives a new `vX.Y.Z` tag. After the JavaScript and Swift tests pass, it builds eight packages, copies the source ZIP from the macOS app and writes `SHA256SUMS` for those nine files.
+Both methods run **Create release**, which runs the JavaScript and Swift tests, builds eight packages, copies the source ZIP from the macOS app and writes `SHA256SUMS` for those nine files.
 
 | Platform | Assets |
 | --- | --- |
