@@ -66,6 +66,17 @@ async function smoke() {
   assert.deepEqual(heights, [start.height, expanded.height], 'Quick settings should expand the panel only once');
   panel.off('resize', recordResize);
 
+  // Synthetic mouse events bypass Electron's native drag regions, which follow DOM order.
+  assert.ok(await ui(`(() => {
+    const quit = document.getElementById('quick-quit');
+    quit.scrollIntoView({ block: 'end', behavior: 'instant' });
+    const { left, top, width, height } = quit.getBoundingClientRect();
+    const stack = document.elementsFromPoint(left + width / 2, top + height / 2);
+    return stack[0] === quit && !stack.some(element =>
+      getComputedStyle(element).webkitAppRegion === 'drag' &&
+      (quit.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING));
+  })()`), 'The center of Quit must remain outside native window drag regions');
+
   const slider = await ui(`(() => {
     const input = document.getElementById('quick-opacity');
     input.scrollIntoView({ block: 'nearest' });

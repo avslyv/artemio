@@ -73,98 +73,6 @@
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 3 18 18M6.5 6.5A16 16 0 0 0 2 12s3.5 7 10 7c2.1 0 4-.7 5.5-1.5M10 5.2Q11 5 12 5c6.5 0 10 7 10 7s-.6 1.3-2 2.8M10 10a3 3 0 0 0 4 4"/></svg>
   </button>
 </header>
-<section id="quick-settings" aria-labelledby="quick-settings-title" hidden>
-  <div class="quick-head">
-    <h2 id="quick-settings-title" data-i18n>Quick settings</h2>
-    <button type="button" id="quick-full-settings" class="quiet">
-      <svg aria-hidden="true" viewBox="0 0 24 24">
-        <path d="M10.7 2.5h2.6l.4 2.5 2.1.8 2-1.5 1.9 1.9-1.5 2 .8 2.1 2.5.4v2.6l-2.5.4-.8 2.1 1.5 2-1.9 1.9-2-1.5-2.1.8-.4 2.5h-2.6l-.4-2.5-2.1-.8-2 1.5-1.9-1.9 1.5-2-.8-2.1-2.5-.4v-2.6l2.5-.4.8-2.1-1.5-2 1.9-1.9 2 1.5 2.1-.8Z"/>
-        <circle cx="12" cy="12" r="3"/>
-      </svg>
-      <span data-i18n>All settings</span>
-    </button>
-    <button type="button" id="quick-close" aria-label="Close quick settings" data-i18n-attrs="aria-label">×</button>
-  </div>
-  <button type="button" id="quick-shortcuts" class="quick-row quick-action">
-    <span data-i18n>Keyboard shortcuts</span>
-    <svg aria-hidden="true" viewBox="0 0 12 12"><path d="m4 2 4 4-4 4"/></svg>
-  </button>
-  <button type="button" class="quick-row quick-action" data-keyboard-help>
-    <span data-i18n>Keyboard navigation</span><kbd>F1</kbd>
-  </button>
-  <button id="audio-check-open" class="quick-row quick-action" type="button" aria-haspopup="dialog" disabled data-i18n>Check audio</button>
-  <label class="quick-row"><span data-i18n>Microphone</span><select id="quick-mic"></select></label>
-  <label class="quick-row"><span data-i18n>Preview before sending</span><input id="quick-preview" type="checkbox" role="switch"></label>
-  <h3 data-i18n>Window</h3>
-  <div class="quick-appearance">
-    <div class="quick-slider"><label for="quick-opacity" data-i18n>Window opacity</label><output id="opacity-value" for="quick-opacity"></output><input id="quick-opacity" type="range" min="35" max="100"></div>
-    <div class="quick-slider"><label for="quick-font" data-i18n>Text size</label><output id="font-value" for="quick-font"></output><input id="quick-font" type="range" min="12" max="24"></div>
-  </div>
-  <label class="quick-row"><span data-i18n>Always on top</span><input id="quick-on-top" type="checkbox" role="switch"></label>
-  <label class="quick-row" id="click-through-row"><span data-i18n>Click through answer text</span><input id="quick-click-through" type="checkbox" role="switch" aria-controls="quick-buttons"></label>
-  <label class="quick-row"><span data-i18n>Keep answer buttons interactive</span><input id="quick-buttons" type="checkbox" role="switch"></label>
-  <button class="quick-row quick-action" type="button" id="quick-lock"><span data-i18n>Lock panel interaction</span><small id="quick-unlock"></small></button>
-  <button type="button" id="quick-appearance" class="quick-row quick-action">
-    <span data-i18n>Appearance</span>
-    <svg aria-hidden="true" viewBox="0 0 12 12"><path d="m4 2 4 4-4 4"/></svg>
-  </button>
-  <h3 data-i18n>Screenshots</h3>
-  <div class="quick-row">
-    <label for="quick-display" data-i18n>Screenshot source</label>
-    <select id="quick-display">
-      <button type="button"><selectedcontent></selectedcontent></button>
-    </select>
-  </div>
-  <label class="quick-row"><span data-i18n>Queue multiple screenshots</span><input id="quick-multi" type="checkbox" role="switch"></label>
-  <details id="context-displays">
-    <summary></summary>
-    <p class="hint" id="context-help" data-i18n>Artёmio keeps recent frames in memory even with the microphone off. Questions and automatic replies can send current and earlier views to your model. Turn on preview to check them first.</p>
-    <label class="quick-row"><span data-i18n>Screen context source</span><select id="context-source" aria-describedby="context-help"></select></label>
-    <div class="context-options"></div>
-    <div id="window-text-options" hidden>
-      <label class="quick-row"><span data-i18n>Include selected text</span><input id="window-selection" type="checkbox" aria-describedby="window-text-help window-text-paused"></label>
-      <label class="quick-row"><span data-i18n>Include the full active document</span><input id="window-document" type="checkbox" aria-describedby="window-text-help window-text-paused"></label>
-      <p class="hint" id="window-text-help" data-i18n>Artёmio reads text from this window only for questions you send manually. You always review it before sending, even with text-only models.</p>
-      <p class="hint" id="window-text-paused" data-i18n hidden>Window text is off in Plain, incognito chats and screenshot transcription.</p>
-    </div>
-    <div class="context-history">
-      <label for="screen-history" data-i18n>Screen history</label>
-      <output for="screen-history" id="screen-history-value"></output>
-      <input id="screen-history" type="range" min="5" max="180" step="1" value="30" aria-describedby="screen-search-help">
-    </div>
-    <p class="hint" id="screen-search-help" data-i18n>Screen text is searched locally. The first semantic search may download a 135 MB model.</p>
-    <p class="hint" id="screen-search-status" hidden></p>
-    <p class="hint" role="status" hidden></p>
-    <button type="button" class="quiet" data-i18n hidden>Stop screen context</button>
-  </details>
-  <h3 id="quick-audio-title" data-i18n>Audio</h3>
-  <div id="quick-live-settings" hidden>
-    <label class="quick-row"><span data-i18n>GPT Live voice</span><select id="quick-live-voice" aria-describedby="quick-live-hint"></select></label>
-    <p id="quick-live-hint" class="hint" role="status"></p>
-    <button id="quick-live-retry" class="quiet" type="button" data-i18n hidden>Reload voices</button>
-    <p class="hint" data-i18n>Live uses your system microphone and speakers. OpenAI receives your voice and recent chat context.</p>
-  </div>
-  <div id="quick-voice-settings" hidden>
-    <label class="quick-row"><span data-i18n>Speak answers</span><input id="quick-voice-enabled" type="checkbox" role="switch"></label>
-    <label class="quick-row"><span data-i18n>Audio output</span><select id="quick-voice-output"></select></label>
-  </div>
-  <label class="quick-row"><span data-i18n>Speech autocomplete</span><input id="quick-completion" type="checkbox" aria-describedby="quick-completion-help quick-completion-audio quick-completion-paused"></label>
-  <p class="hint" id="quick-completion-help" data-i18n>See up to two lines as you speak. Artёmio sends your unfinished sentence and recent microphone transcripts to the selected model. This uses extra requests.</p>
-  <p class="hint" id="quick-completion-audio" data-i18n hidden>With Codex dictation, OpenAI also receives partial audio clips from your microphone.</p>
-  <p class="hint" id="quick-completion-paused" data-i18n hidden>Speech autocomplete pauses while “Preview before sending” is on.</p>
-  <label class="quick-row" hidden><span data-i18n>Suggest corrections as I speak</span><input type="checkbox" id="quick-completion-repair" aria-describedby="quick-completion-repair-help"></label>
-  <p id="quick-completion-repair-help" class="hint" data-i18n hidden>Say “I forgot the term” after a description, or “I mean…” to clarify a mistake. Artёmio can also flag contradictions. The transcript stays unchanged.</p>
-  <label class="quick-row" hidden><span data-i18n>Use the other speaker’s question</span><input type="checkbox" id="quick-completion-question" aria-describedby="quick-completion-question-help"></label>
-  <p id="quick-completion-question-help" class="hint" data-i18n hidden>Artёmio sends the latest question from computer audio to the selected model. If you skip part of it, you may see a prompt to give an example or explain why.</p>
-  <h3 data-i18n>Answers</h3>
-  <label class="quick-row"><span data-i18n>Automatic replies</span><input id="quick-auto" type="checkbox" role="switch" aria-describedby="quick-auto-help"></label>
-  <p class="hint" id="quick-auto-help" data-i18n>While listening, reply automatically after a pause in the conversation, once the transcript is ready.</p>
-  <label class="quick-row"><span data-i18n>System context</span><input id="quick-system-context" type="checkbox" role="switch"></label>
-  <label class="quick-row"><span data-i18n>Knowledge base</span><input id="quick-knowledge" type="checkbox" role="switch"></label>
-  <button type="button" id="quick-materials" class="quiet" data-i18n>Manage materials…</button>
-  <hr>
-  <button type="button" id="quick-quit" data-i18n>Quit Artёmio</button>
-</section>
 <div class="panel-main">
 <section class="composer">
   <form id="ask-form" aria-label="Your question" data-i18n-attrs="aria-label">
@@ -632,6 +540,99 @@
     </button>
   </div>
 </div>
+<!-- Electron applies drag regions in DOM order. Keep quick settings after the draggable composer and toolbar. -->
+<section id="quick-settings" aria-labelledby="quick-settings-title" hidden>
+  <div class="quick-head">
+    <h2 id="quick-settings-title" data-i18n>Quick settings</h2>
+    <button type="button" id="quick-full-settings" class="quiet">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M10.7 2.5h2.6l.4 2.5 2.1.8 2-1.5 1.9 1.9-1.5 2 .8 2.1 2.5.4v2.6l-2.5.4-.8 2.1 1.5 2-1.9 1.9-2-1.5-2.1.8-.4 2.5h-2.6l-.4-2.5-2.1-.8-2 1.5-1.9-1.9 1.5-2-.8-2.1-2.5-.4v-2.6l2.5-.4.8-2.1-1.5-2 1.9-1.9 2 1.5 2.1-.8Z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+      <span data-i18n>All settings</span>
+    </button>
+    <button type="button" id="quick-close" aria-label="Close quick settings" data-i18n-attrs="aria-label">×</button>
+  </div>
+  <button type="button" id="quick-shortcuts" class="quick-row quick-action">
+    <span data-i18n>Keyboard shortcuts</span>
+    <svg aria-hidden="true" viewBox="0 0 12 12"><path d="m4 2 4 4-4 4"/></svg>
+  </button>
+  <button type="button" class="quick-row quick-action" data-keyboard-help>
+    <span data-i18n>Keyboard navigation</span><kbd>F1</kbd>
+  </button>
+  <button id="audio-check-open" class="quick-row quick-action" type="button" aria-haspopup="dialog" disabled data-i18n>Check audio</button>
+  <label class="quick-row"><span data-i18n>Microphone</span><select id="quick-mic"></select></label>
+  <label class="quick-row"><span data-i18n>Preview before sending</span><input id="quick-preview" type="checkbox" role="switch"></label>
+  <h3 data-i18n>Window</h3>
+  <div class="quick-appearance">
+    <div class="quick-slider"><label for="quick-opacity" data-i18n>Window opacity</label><output id="opacity-value" for="quick-opacity"></output><input id="quick-opacity" type="range" min="35" max="100"></div>
+    <div class="quick-slider"><label for="quick-font" data-i18n>Text size</label><output id="font-value" for="quick-font"></output><input id="quick-font" type="range" min="12" max="24"></div>
+  </div>
+  <label class="quick-row"><span data-i18n>Always on top</span><input id="quick-on-top" type="checkbox" role="switch"></label>
+  <label class="quick-row" id="click-through-row"><span data-i18n>Click through answer text</span><input id="quick-click-through" type="checkbox" role="switch" aria-controls="quick-buttons"></label>
+  <label class="quick-row"><span data-i18n>Keep answer buttons interactive</span><input id="quick-buttons" type="checkbox" role="switch"></label>
+  <button class="quick-row quick-action" type="button" id="quick-lock"><span data-i18n>Lock panel interaction</span><small id="quick-unlock"></small></button>
+  <button type="button" id="quick-appearance" class="quick-row quick-action">
+    <span data-i18n>Appearance</span>
+    <svg aria-hidden="true" viewBox="0 0 12 12"><path d="m4 2 4 4-4 4"/></svg>
+  </button>
+  <h3 data-i18n>Screenshots</h3>
+  <div class="quick-row">
+    <label for="quick-display" data-i18n>Screenshot source</label>
+    <select id="quick-display">
+      <button type="button"><selectedcontent></selectedcontent></button>
+    </select>
+  </div>
+  <label class="quick-row"><span data-i18n>Queue multiple screenshots</span><input id="quick-multi" type="checkbox" role="switch"></label>
+  <details id="context-displays">
+    <summary></summary>
+    <p class="hint" id="context-help" data-i18n>Artёmio keeps recent frames in memory even with the microphone off. Questions and automatic replies can send current and earlier views to your model. Turn on preview to check them first.</p>
+    <label class="quick-row"><span data-i18n>Screen context source</span><select id="context-source" aria-describedby="context-help"></select></label>
+    <div class="context-options"></div>
+    <div id="window-text-options" hidden>
+      <label class="quick-row"><span data-i18n>Include selected text</span><input id="window-selection" type="checkbox" aria-describedby="window-text-help window-text-paused"></label>
+      <label class="quick-row"><span data-i18n>Include the full active document</span><input id="window-document" type="checkbox" aria-describedby="window-text-help window-text-paused"></label>
+      <p class="hint" id="window-text-help" data-i18n>Artёmio reads text from this window only for questions you send manually. You always review it before sending, even with text-only models.</p>
+      <p class="hint" id="window-text-paused" data-i18n hidden>Window text is off in Plain, incognito chats and screenshot transcription.</p>
+    </div>
+    <div class="context-history">
+      <label for="screen-history" data-i18n>Screen history</label>
+      <output for="screen-history" id="screen-history-value"></output>
+      <input id="screen-history" type="range" min="5" max="180" step="1" value="30" aria-describedby="screen-search-help">
+    </div>
+    <p class="hint" id="screen-search-help" data-i18n>Screen text is searched locally. The first semantic search may download a 135 MB model.</p>
+    <p class="hint" id="screen-search-status" hidden></p>
+    <p class="hint" role="status" hidden></p>
+    <button type="button" class="quiet" data-i18n hidden>Stop screen context</button>
+  </details>
+  <h3 id="quick-audio-title" data-i18n>Audio</h3>
+  <div id="quick-live-settings" hidden>
+    <label class="quick-row"><span data-i18n>GPT Live voice</span><select id="quick-live-voice" aria-describedby="quick-live-hint"></select></label>
+    <p id="quick-live-hint" class="hint" role="status"></p>
+    <button id="quick-live-retry" class="quiet" type="button" data-i18n hidden>Reload voices</button>
+    <p class="hint" data-i18n>Live uses your system microphone and speakers. OpenAI receives your voice and recent chat context.</p>
+  </div>
+  <div id="quick-voice-settings" hidden>
+    <label class="quick-row"><span data-i18n>Speak answers</span><input id="quick-voice-enabled" type="checkbox" role="switch"></label>
+    <label class="quick-row"><span data-i18n>Audio output</span><select id="quick-voice-output"></select></label>
+  </div>
+  <label class="quick-row"><span data-i18n>Speech autocomplete</span><input id="quick-completion" type="checkbox" aria-describedby="quick-completion-help quick-completion-audio quick-completion-paused"></label>
+  <p class="hint" id="quick-completion-help" data-i18n>See up to two lines as you speak. Artёmio sends your unfinished sentence and recent microphone transcripts to the selected model. This uses extra requests.</p>
+  <p class="hint" id="quick-completion-audio" data-i18n hidden>With Codex dictation, OpenAI also receives partial audio clips from your microphone.</p>
+  <p class="hint" id="quick-completion-paused" data-i18n hidden>Speech autocomplete pauses while “Preview before sending” is on.</p>
+  <label class="quick-row" hidden><span data-i18n>Suggest corrections as I speak</span><input type="checkbox" id="quick-completion-repair" aria-describedby="quick-completion-repair-help"></label>
+  <p id="quick-completion-repair-help" class="hint" data-i18n hidden>Say “I forgot the term” after a description, or “I mean…” to clarify a mistake. Artёmio can also flag contradictions. The transcript stays unchanged.</p>
+  <label class="quick-row" hidden><span data-i18n>Use the other speaker’s question</span><input type="checkbox" id="quick-completion-question" aria-describedby="quick-completion-question-help"></label>
+  <p id="quick-completion-question-help" class="hint" data-i18n hidden>Artёmio sends the latest question from computer audio to the selected model. If you skip part of it, you may see a prompt to give an example or explain why.</p>
+  <h3 data-i18n>Answers</h3>
+  <label class="quick-row"><span data-i18n>Automatic replies</span><input id="quick-auto" type="checkbox" role="switch" aria-describedby="quick-auto-help"></label>
+  <p class="hint" id="quick-auto-help" data-i18n>While listening, reply automatically after a pause in the conversation, once the transcript is ready.</p>
+  <label class="quick-row"><span data-i18n>System context</span><input id="quick-system-context" type="checkbox" role="switch"></label>
+  <label class="quick-row"><span data-i18n>Knowledge base</span><input id="quick-knowledge" type="checkbox" role="switch"></label>
+  <button type="button" id="quick-materials" class="quiet" data-i18n>Manage materials…</button>
+  <hr>
+  <button type="button" id="quick-quit" data-i18n>Quit Artёmio</button>
+</section>
 <script src="../../../node_modules/marked/lib/marked.umd.js"></script>
 <script src="../../../node_modules/dompurify/dist/purify.min.js"></script>
 <script src="../../shared/locales.browser.js"></script>
