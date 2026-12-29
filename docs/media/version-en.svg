@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="345" height="90" viewBox="0 0 115 30" role="img">
+  <title>Version 0.2.0 is here!</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .pulse { animation: pulse 0.6s ease-in-out infinite alternate }
+      @keyframes pulse { to { transform: scale(1.05) } }
+    }
+  </style>
+  <defs><path id="letters" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM2 6h1v1h-1zM7 2h3v1h-3zM6 3h1v1h-1zM10 3h1v1h-1zM6 4h5v1h-5zM6 5h1v1h-1zM7 6h4v1h-4zM12 2h1v1h-1zM14 2h2v1h-2zM12 3h2v1h-2zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h1v1h-1zM18 2h4v1h-4zM17 3h1v1h-1zM18 4h3v1h-3zM21 5h1v1h-1zM17 6h4v1h-4zM23 0h1v1h-1zM23 2h1v1h-1zM23 3h1v1h-1zM23 4h1v1h-1zM23 5h1v1h-1zM23 6h1v1h-1zM26 2h3v1h-3zM25 3h1v1h-1zM29 3h1v1h-1zM25 4h1v1h-1zM29 4h1v1h-1zM25 5h1v1h-1zM29 5h1v1h-1zM26 6h3v1h-3zM31 2h4v1h-4zM31 3h1v1h-1zM35 3h1v1h-1zM31 4h1v1h-1zM35 4h1v1h-1zM31 5h1v1h-1zM35 5h1v1h-1zM31 6h1v1h-1zM35 6h1v1h-1zM42 0h3v1h-3zM41 1h1v1h-1zM45 1h1v1h-1zM41 2h1v1h-1zM45 2h1v1h-1zM41 3h1v1h-1zM45 3h1v1h-1zM41 4h1v1h-1zM45 4h1v1h-1zM41 5h1v1h-1zM45 5h1v1h-1zM42 6h3v1h-3zM47 6h1v1h-1zM50 0h3v1h-3zM49 1h1v1h-1zM53 1h1v1h-1zM53 2h1v1h-1zM52 3h1v1h-1zM51 4h1v1h-1zM50 5h1v1h-1zM49 6h5v1h-5zM55 6h1v1h-1zM58 0h3v1h-3zM57 1h1v1h-1zM61 1h1v1h-1zM57 2h1v1h-1zM61 2h1v1h-1zM57 3h1v1h-1zM61 3h1v1h-1zM57 4h1v1h-1zM61 4h1v1h-1zM57 5h1v1h-1zM61 5h1v1h-1zM58 6h3v1h-3zM67 0h1v1h-1zM67 2h1v1h-1zM67 3h1v1h-1zM67 4h1v1h-1zM67 5h1v1h-1zM67 6h1v1h-1zM70 2h4v1h-4zM69 3h1v1h-1zM70 4h3v1h-3zM73 5h1v1h-1zM69 6h4v1h-4zM79 0h1v1h-1zM79 1h1v1h-1zM79 2h4v1h-4zM79 3h1v1h-1zM83 3h1v1h-1zM79 4h1v1h-1zM83 4h1v1h-1zM79 5h1v1h-1zM83 5h1v1h-1zM79 6h1v1h-1zM83 6h1v1h-1zM86 2h3v1h-3zM85 3h1v1h-1zM89 3h1v1h-1zM85 4h5v1h-5zM85 5h1v1h-1zM86 6h4v1h-4zM91 2h1v1h-1zM93 2h2v1h-2zM91 3h2v1h-2zM91 4h1v1h-1zM91 5h1v1h-1zM91 6h1v1h-1zM97 2h3v1h-3zM96 3h1v1h-1zM100 3h1v1h-1zM96 4h5v1h-5zM96 5h1v1h-1zM97 6h4v1h-4zM102 0h1v1h-1zM102 1h1v1h-1zM102 2h1v1h-1zM102 3h1v1h-1zM102 4h1v1h-1zM102 6h1v1h-1z"/></defs>
+  <g transform="translate(57.5 15) rotate(-8)">
+    <g class="pulse">
+      <g transform="translate(-52 -4)">
+        <use href="#letters" x="0.8" y="1" fill="#573300" stroke="#382200" stroke-width="0.8"/>
+        <use href="#letters" fill="#ffff55" stroke="#382200" stroke-width="0.8" paint-order="stroke"/>
+      </g>
+    </g>
+  </g>
+</svg>

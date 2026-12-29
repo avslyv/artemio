@@ -1,11 +1,94 @@
-const { execFileSync } = require('node:child_process');
-const { mkdirSync, writeFileSync } = require('node:fs');
+const { mkdirSync, readFileSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
+const { repository } = require('../package.json');
 
-function latestVersion(tags) {
-  const versions = tags.map(tag => tag.replace(/^v/, ''))
-    .filter(version => /^(?:(?:0|[1-9]\d*)\.){2}(?:0|[1-9]\d*)$/.test(version));
-  return versions.sort(new Intl.Collator('en', { numeric: true }).compare).at(-1);
+const repo = repository.replace(/^github:/, '');
+const releases = `https://github.com/${repo}/releases`;
+const readmes = { en: 'README.md', ru: 'README.ru.md' };
+
+async function latestRelease(request = fetch) {
+  const headers = { Accept: 'application/vnd.github+json' };
+  if (process.env.GH_TOKEN) headers.Authorization = `Bearer ${process.env.GH_TOKEN}`;
+  const api = `https://api.github.com/repos/${repo}/releases`;
+  const get = suffix => request(api + suffix, {
+    headers, redirect: 'error', signal: AbortSignal.timeout(30000),
+  });
+  const response = await get('/latest');
+  if (response.status === 404) {
+    // A missing repository or a temporary API error must not erase valid downloads.
+    const list = await get('?per_page=100');
+    if (list.ok && !list.headers.get('link')?.includes('rel="next"') &&
+        (await list.json()).every(item => item.draft || item.prerelease)) return null;
+  }
+  if (!response.ok) throw new Error(`GitHub Releases returned HTTP ${response.status}`);
+  return response.json();
+}
+
+function downloads(release) {
+  if (release === null) return { buttons: {} };
+  const { tag_name: tag, assets } = release;
+  const version = /^v?((?:(?:0|[1-9]\d*)\.){2}(?:0|[1-9]\d*))$/.exec(tag)?.[1];
+  if (!version || release.draft !== false || release.prerelease !== false || !Date.parse(release.published_at)) {
+    throw new Error('Expected a published stable release.');
+  }
+  const files = new Map(assets.filter(asset => asset.state === 'uploaded' && asset.size > 0)
+    .map(asset => [asset.name, asset.browser_download_url]));
+  const packages = {
+    macos: `artemio-${version}-darwin-arm64.dmg`,
+    windows: `artemio-${version}-windows-x64-setup.exe`,
+    linux: `artemio_${version}_amd64.deb`,
+  };
+  const buttons = {};
+  for (const [platform, name] of Object.entries(packages)) {
+    if (!files.has(name)) continue;
+    const url = files.get(name);
+    if (url !== `${releases}/download/${tag}/${name}`) throw new Error(`Unexpected download URL for ${name}`);
+    buttons[platform] = { name, url };
+  }
+  const extras = files.has(`artemio-${version}-darwin-arm64.zip`) && files.has(`artemio-${version}-linux-arm64.tar.gz`);
+  return { tag, version, buttons, extras };
+}
+
+function replaceBlock(text, name, content) {
+  const start = `<!-- artemio:${name} -->`;
+  const end = `<!-- /artemio:${name} -->`;
+  const i = text.indexOf(start);
+  const j = text.indexOf(end);
+  if (i < 0 || j < i || i !== text.lastIndexOf(start) || j !== text.lastIndexOf(end)) {
+    throw new Error(`Expected exactly one artemio:${name} block.`);
+  }
+  return text.slice(0, i + start.length) + content + text.slice(j);
+}
+
+function updateReadme(text, language, { tag, buttons, extras }) {
+  const ru = language === 'ru';
+  const alt = ru ? {
+    macos: 'Скачать Artёmio для macOS, DMG для Apple Silicon',
+    windows: 'Скачать Artёmio для Windows, установщик EXE для x64',
+    linux: 'Скачать Artёmio для Linux, пакет DEB для x64',
+  } : {
+    macos: 'Download Artёmio for macOS, Apple Silicon DMG',
+    windows: 'Download Artёmio for Windows, x64 EXE installer',
+    linux: 'Download Artёmio for Linux, x64 DEB package',
+  };
+  const links = Object.entries(buttons).map(([platform, { url }]) =>
+    `  <a href="${url}"><img src="docs/media/download-${platform}.svg" width="224" alt="${alt[platform]}"></a>`);
+  const block = [];
+  const releaseURL = tag ? `${releases}/tag/${tag}` : releases;
+  if (tag) {
+    const title = ru ? `Версия Artёmio ${tag}` : `Artёmio version ${tag}`;
+    block.push('<p align="center">',
+      `  <a href="${releaseURL}"><img src="docs/media/version-${language}.svg" alt="${title}"></a>`, '</p>');
+  }
+  let all = ru ? 'Все релизы' : 'All releases';
+  if (tag) all = ru ? `Все сборки ${tag}` : `All ${tag} downloads`;
+  if (extras) all += ru ? ', включая ZIP, tar.gz и ARM64' : ', including ZIP, tar.gz and ARM64';
+  if (links.length) links[links.length - 1] += '<br>';
+  block.push('<p align="center">', ...links, `  <a href="${releaseURL}">${all}</a>`, '</p>');
+  text = replaceBlock(text, 'downloads', '\n' + block.join('\n') + '\n');
+  text = replaceBlock(text, 'exe', buttons.windows ? ' `' + buttons.windows.name + '`' : '');
+  const install = ru ? ' командой ' : ' with ';
+  return replaceBlock(text, 'deb', buttons.linux ? install + '`sudo apt install ./' + buttons.linux.name + '`' : '');
 }
 
 // Draw the small alphabet as pixels so the lettering needs no external fonts.
@@ -87,22 +170,29 @@ function splash(message) {
 </svg>\n`;
 }
 
-function splashes(tags) {
-  const version = latestVersion(tags);
-  return {
-    en: splash(version && `Version ${version} is here!`),
-    ru: splash(version && `Версия ${version} уже доступна!`),
-  };
+function render(release, sources) {
+  const data = downloads(release);
+  const output = {};
+  for (const [language, file] of Object.entries(readmes)) {
+    output[file] = updateReadme(sources[file], language, data);
+    const title = language === 'ru' ? `Версия ${data.version} уже доступна!` : `Version ${data.version} is here!`;
+    output[`docs/media/version-${language}.svg`] = splash(data.version && title);
+  }
+  return output;
+}
+
+async function main() {
+  const directory = process.argv[2] === '--write' ? '.' : '.build/readme-splash';
+  const sources = Object.fromEntries(Object.values(readmes).map(file => [file, readFileSync(file, 'utf8')]));
+  const release = await latestRelease();
+  const output = render(release, sources);
+  mkdirSync(join(directory, 'docs/media'), { recursive: true });
+  for (const [file, contents] of Object.entries(output)) writeFileSync(join(directory, file), contents);
+  console.log(`Rendered ${release?.tag_name || 'release index'} in ${directory}`);
 }
 
 if (require.main === module) {
-  const directory = process.argv[2] || '.build/readme-splash';
-  const refs = execFileSync('git', ['ls-remote', '--tags', '--refs', 'origin'], { encoding: 'utf8' });
-  const tags = Array.from(refs.matchAll(/\trefs\/tags\/(.+)$/gm), match => match[1]);
-  mkdirSync(directory, { recursive: true });
-  for (const [language, svg] of Object.entries(splashes(tags))) {
-    writeFileSync(join(directory, language + '.svg'), svg);
-  }
+  main().catch(error => { console.error(error.message); process.exitCode = 1; });
 }
 
-module.exports = { splashes };
+module.exports = { latestRelease, render };

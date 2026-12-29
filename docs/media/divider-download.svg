@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="48" viewBox="0 0 560 48" aria-hidden="true">
+  <defs>
+    <linearGradient id="glass" gradientUnits="userSpaceOnUse" x1="-10" y1="-12" x2="11" y2="12">
+      <stop stop-color="#b59af9"/>
+      <stop offset=".48" stop-color="#7788f0"/>
+      <stop offset="1" stop-color="#5367ca"/>
+    </linearGradient>
+    <linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="22" x2="274">
+      <stop stop-color="#9185ed" stop-opacity=".68"/>
+      <stop offset=".63" stop-color="#7788f0" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#7788f0" stop-opacity="0"/>
+    </linearGradient>
+    <g id="rail">
+      <path d="M29 0H274" stroke="url(#fade)" stroke-width="1.5"/>
+      <circle cx="24" r="1.75" fill="#a898f9"/>
+      <g class="pulse" opacity="0">
+        <path d="M0 0H78" stroke="url(#tail)" stroke-width="2"/>
+        <circle r="2" fill="#9788f8"/>
+      </g>
+    </g>
+    <linearGradient id="tail" gradientUnits="userSpaceOnUse" x1="0" x2="78">
+      <stop stop-color="#9788f8"/>
+      <stop offset="1" stop-color="#7788f0" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .pulse { animation: pulse 8s ease-in-out infinite }
+      @keyframes pulse {
+        0% { opacity:0; transform:translateX(185px) }
+        9% { opacity:.9 }
+        17%,100% { opacity:0; transform:translateX(22px) }
+      }
+      .arrow { animation: land 8s ease-in-out infinite }
+      @keyframes land {
+        7%,26% { transform:none }
+        14% { transform:translateY(-3px) }
+        18% { transform:translateY(2px) }
+        21% { transform:translateY(-1px) }
+      }
+    }
+  </style>
+  <g transform="translate(280 24)">
+    <use href="#rail"/>
+    <use href="#rail" transform="scale(-1 1)"/>
+    <g fill="none" stroke="url(#glass)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-11 5v3a3 3 0 0 0 3 3H8a3 3 0 0 0 3-3V5"/>
+      <path class="arrow" d="M0-12V5M-6-1l6 6 6-6"/>
+    </g>
+  </g>
+</svg>

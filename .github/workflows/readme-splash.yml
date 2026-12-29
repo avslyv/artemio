@@ -1,18 +1,16 @@
 name: README splash
 
 on:
-  create:
-  delete:
-  # Create release can create the tag with GITHUB_TOKEN, which skips the create trigger.
-  workflow_run:
-    workflows: ['Create release']
-    types: [completed]
+  release:
+    types: [published, released, edited, unpublished, deleted]
   push:
     branches: [main]
     paths:
       - .github/workflows/readme-splash.yml
       - scripts/readme-splash.cjs
-  # GitHub can omit tag events for bulk operations and tags on older commits.
+      - README.md
+      - README.ru.md
+  # Catch missed events and assets replaced after publication.
   schedule:
     - cron: '17 5 * * *'
   workflow_dispatch:
@@ -24,34 +22,32 @@ concurrency: readme-splash
 
 jobs:
   publish:
-    if: >-
-      (github.event_name != 'create' && github.event_name != 'delete') ||
-      github.event.ref_type == 'tag'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/heads/${{ github.event.repository.default_branch }}
-          sparse-checkout: scripts
-      - name: Render both languages from the current remote tags
-        run: node scripts/readme-splash.cjs "$RUNNER_TEMP/splash"
-      - name: Publish only the images on a separate branch
-        shell: bash
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /scripts/readme-splash.cjs
+            /README.md
+            /README.ru.md
+            /docs/media/version-en.svg
+            /docs/media/version-ru.svg
+      - name: Render both READMEs and banners from the latest published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/readme-splash.cjs --write
+      - name: Publish the version and download links together
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
-          branch=readme-splash
-          existing=$(git ls-remote --heads origin "refs/heads/$branch")
-          if [[ -n "$existing" ]]; then
-            git fetch --depth=1 origin "refs/heads/$branch"
-            git switch -c "$branch" FETCH_HEAD
-          else
-            git switch --orphan "$branch"
-          fi
-          cp "$RUNNER_TEMP/splash/"{en,ru}.svg .
-          git add -- en.svg ru.svg
+          git add -- README.md README.ru.md docs/media/version-{en,ru}.svg
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Update README version splash'
-          git push origin "HEAD:refs/heads/$branch"
+          git commit -m 'docs: sync README downloads with the latest release'
+          git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"

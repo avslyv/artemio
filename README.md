@@ -1,3 +1,5 @@
+<a name="readme-top"></a>
+
 <p align="center">
   <a href="https://avslyv.github.io/getartemio/"><img src="docs/media/banner-en.png" width="100%" alt="Already paying for Codex or Claude Code? Get live AI help in meetings and interviews with no extra fee for Artёmio."></a>
 </p>
@@ -5,12 +7,17 @@
   <img src="assets/artemio.png" width="108" height="108" alt="Artёmio logo">
 </p>
 <h1 align="center">Artёmio</h1>
+<!-- artemio:downloads -->
 <p align="center">
-  <a href="https://github.com/avslyv/artemio/tags"><img src="https://raw.githubusercontent.com/avslyv/artemio/readme-splash/en.svg" alt="Latest Artёmio version on GitHub"></a><br>
-  <a href="#macos-requirements"><img src="docs/icons/macos.svg" width="24" height="24" alt="macOS"></a>&nbsp;&nbsp;
-  <a href="#windows"><img src="docs/icons/windows.svg" width="24" height="24" alt="Windows"></a>&nbsp;&nbsp;
-  <a href="#linux"><img src="docs/icons/linux.svg" width="24" height="24" alt="Linux"></a>
+  <a href="https://github.com/avslyv/artemio/releases/tag/v0.2.0"><img src="docs/media/version-en.svg" alt="Artёmio version v0.2.0"></a>
 </p>
+<p align="center">
+  <a href="https://github.com/avslyv/artemio/releases/download/v0.2.0/artemio-0.2.0-darwin-arm64.dmg"><img src="docs/media/download-macos.svg" width="224" alt="Download Artёmio for macOS, Apple Silicon DMG"></a>
+  <a href="https://github.com/avslyv/artemio/releases/download/v0.2.0/artemio-0.2.0-windows-x64-setup.exe"><img src="docs/media/download-windows.svg" width="224" alt="Download Artёmio for Windows, x64 EXE installer"></a>
+  <a href="https://github.com/avslyv/artemio/releases/download/v0.2.0/artemio_0.2.0_amd64.deb"><img src="docs/media/download-linux.svg" width="224" alt="Download Artёmio for Linux, x64 DEB package"></a><br>
+  <a href="https://github.com/avslyv/artemio/releases/tag/v0.2.0">All v0.2.0 downloads, including ZIP, tar.gz and ARM64</a>
+</p>
+<!-- /artemio:downloads -->
 <p align="center">
   <a href="https://github.com/avslyv/artemio/releases/latest"><img src="https://flat.badgen.net/github/release/avslyv/artemio/latest?color=3781f7" alt="Latest release"></a>
   <a href="https://github.com/avslyv/artemio/releases"><img src="https://flat.badgen.net/github/assets-dl/avslyv/artemio/total?label=downloads&amp;color=ec7030" alt="Release asset downloads"></a>
@@ -23,8 +30,14 @@
 </p>
 <p align="center">
   <strong>Open-source AI assistant for meetings and interviews.</strong><br>
-  Get real-time answers based on live transcripts, screenshots, and project files.<br>
-  Works with Codex, Claude&nbsp;Code, and local&nbsp;models.
+  Get real-time answers based on live transcripts, screenshots, and project files.
+</p>
+<p align="center">
+  <img src="docs/icons/providers/codex.svg" width="89" alt="Codex">
+  <img src="docs/icons/providers/claude.svg" width="138" alt="Claude Code">
+  <img src="docs/icons/providers/gemini.svg" width="94" alt="Gemini">
+  <img src="docs/icons/providers/ollama.svg" width="99" alt="Ollama">
+  <img src="docs/icons/providers/lmstudio.svg" width="122" alt="LM Studio">
 </p>
 <p align="center">
   <strong><a href="https://avslyv.github.io/getartemio/">Website</a></strong> ·
@@ -49,7 +62,7 @@
 
 <p align="center">
   <strong><a href="#quick-start">Quick start</a></strong> · <a href="#demos">Watch demos</a> · <a href="#connect-models">Connect a model</a> · <a href="#how-it-compares">Compare alternatives</a><br>
-  <a href="#languages">Languages</a> · <a href="#controls">Shortcuts</a> · <a href="#limits">Limits</a> · <a href="#tech-stack">Tech stack</a> · <a href="#development-and-tests">Development</a>
+  <a href="#languages">Languages</a> · <a href="#controls">Shortcuts</a> · <a href="#limits">Limits</a> · <a href="#tech-stack">Tech stack</a> · <a href="#development-and-tests">Development</a> · <a href="#faq">FAQ</a>
 </p>
 
 ## Where Artёmio can help
@@ -118,12 +131,18 @@ Can we invite 500 teams on Friday? Artёmio uses the transcript and a rollout pl
 
 Demo timing is illustrative. Actual response times depend on your API provider or local model.
 
+<p align="center">
+  <a href="https://github.com/avslyv/artemio#top"><img src="docs/media/star.svg" width="520" alt="Star Artёmio on GitHub"></a><br>
+  <strong>If you find Artёmio useful, consider <a href="https://github.com/avslyv/artemio#top">starring the repo</a>.</strong><br>
+  It helps more people discover the project.
+</p>
+
 ## Quick start
 
 1. Install or build for [macOS](#macos-requirements), [Windows](#windows) or [Linux](#linux). On first launch, choose whether to allow microphone and screen access. Select **Next** to choose a provider or **Skip** to go straight to **Home**. After setup, the default speech model is **GigaAM v4** (about 242 MB).
 2. In **Dashboard → Settings → Account**, [connect a model](#connect-models). For local answers, start Ollama or LM Studio on this computer and choose a downloaded chat model. For screenshots, choose a model with image support.
 3. On **Home**, choose **New meeting** or **Continue project chat**. Select the materials profile next to the mode in the floating panel.
-4. Choose **Quick settings → Check audio**. With everyone’s permission, click **Start session**. Try typing “How can I suggest a different deadline politely?” and press **Enter** or click the arrow next to the message field. Artёmio uses the latest exchange to suggest a reply. To save decisions afterward, select **Session → Generate notes**.
+4. Choose **Quick settings → Check audio**. With everyone’s permission, click **Start session**. Try typing “How can I suggest a different deadline politely?” and press <kbd>Enter</kbd> or click the arrow next to the message field. Artёmio uses the latest exchange to suggest a reply. To save decisions afterward, select **Session → Generate notes**.
 
 **Before sending to a cloud model**, check the selected profile and attachments. Even with local transcription, the provider receives the text and files included in the request. Switching providers can share previous turns. [What leaves the device](#data-and-account-usage)
 
@@ -148,6 +167,43 @@ Demo timing is illustrative. Actual response times depend on your API provider o
 - Expand session notes and click a model-cited timestamp to reveal the transcript. Click **Back to note** to resume reading. A **Similar utterance** link indicates a local word match when a citation is missing.
 - **History** searches all chats by default. If you have several profiles, choose one under **Context profile**. Select **Only chats with a transcript or notes** to hide text-only chats. Search terms can appear in different parts of the same chat. Select a result to open the utterance, notes or chat.
 - History automatically shows text matches first, then chats labeled **Similar meaning**. Artёmio updates its local index in the background and reuses it from `history.sqlite` after a restart. Initial indexing may download multilingual E5-small (135 MB). Text search works even when the model is unavailable.
+
+## FAQ
+
+<details>
+<summary><strong>Do I need a separate subscription or an API key?</strong></summary>
+
+Artёmio is free. If you already signed in to Codex or Claude Code through the CLI, [select that account](#connect-models). Your plan’s limits still apply. If you use an API key, the provider’s rates apply.
+
+</details>
+
+<details>
+<summary><strong>How do I work offline?</strong></summary>
+
+Download a [speech model](#speech-model-downloads) and a chat model before going offline. Choose GigaAM, Whisper, or Parakeet for transcription and run the chat model on your computer with Ollama or LM Studio.
+
+</details>
+
+<details>
+<summary><strong>Why does the transcript only show my side of the call?</strong></summary>
+
+Open **Quick settings → Check audio** during the call. Watch the computer audio meter while someone else is speaking. On macOS, grant Artёmio [Screen & System Audio Recording permission](#permissions-and-signing) to capture computer audio.
+
+</details>
+
+<details>
+<summary><strong>Can I get replies in a different language from the meeting?</strong></summary>
+
+Yes. Choose the reply language under **Settings → General settings**. GigaAM v4 transcribes English and Russian. For other languages, [choose a speech model](#languages) that supports the language spoken in your meeting.
+
+</details>
+
+<details>
+<summary><strong>What does a cloud model receive?</strong></summary>
+
+Even with local transcription, a request can include transcript excerpts, screenshots, files, and chat history. Turn on **Quick settings → Preview before sending** to check the recipient and contents of each request. [More about data sharing](#data-and-account-usage)
+
+</details>
 
 ## How it compares
 
@@ -226,9 +282,13 @@ Choose one of **19 built-in modes**, duplicate a preset or create your own instr
 
 **Plain** skips mode instructions, user context and knowledge base search. Previously sent material stays in the conversation. If you selected project folders in Codex, their paths still go with the request.
 
+<p align="center">
+  <img src="docs/media/divider-download.svg" width="560" alt="">
+</p>
+
 ## Windows
 
-Run `artemio-0.2.0-windows-x64-setup.exe` to install Artёmio for your Windows account and add it to the Start menu. Before reinstalling or removing Artёmio, quit it from the notification area. To run the portable build, extract the ZIP for x64 or ARM64 and open `artemio.exe` from the extracted folder. Signing depends on the [release configuration](docs/releases.md). Both formats include Electron, WASAPI capture, and the ONNX speech runtime.
+Run the x64 installer<!-- artemio:exe --> `artemio-0.2.0-windows-x64-setup.exe`<!-- /artemio:exe --> to install Artёmio for your Windows account and add it to the Start menu. Before reinstalling or removing Artёmio, quit it from the notification area. To run the portable build, extract the ZIP for x64 or ARM64 and open `artemio.exe` from the extracted folder. Signing depends on the [release configuration](docs/releases.md). Both formats include Electron, WASAPI capture, and the ONNX speech runtime.
 
 - After initial setup with default settings, Artёmio downloads GigaAM v4 to `%APPDATA%\Artёmio\models`. The installer and uninstaller leave the cache and history in your user profile. [Other speech models](#speech-model-downloads)
 - Windows 10 and 11 support the microphone and system playback from the default output. Windows 11 can also capture an individual application from **Dashboard → Settings → General settings → Audio**. If the microphone is blocked, enable access for desktop apps in Windows microphone privacy settings.
@@ -240,7 +300,7 @@ To build the Windows app, install Node.js 22.16 or newer, npm, Rust 1.89.0 via r
 
 ## Linux
 
-On Debian, Ubuntu and Mint, install `artemio_0.2.0_amd64.deb` with `sudo apt install ./artemio_0.2.0_amd64.deb`. Use the `arm64` package for 64-bit ARM. Open **Artёmio** from the application menu. On other glibc-based Linux distributions, extract the `tar.gz` for your architecture and run `./artemio` from the extracted directory. The portable build requires the usual Electron desktop libraries and the PulseAudio tools `pactl` and `parec` from your distribution.
+On Debian, Ubuntu and Mint, install the downloaded x64 package<!-- artemio:deb --> with `sudo apt install ./artemio_0.2.0_amd64.deb`<!-- /artemio:deb -->. Use the `arm64` package for 64-bit ARM. Open **Artёmio** from the application menu. On other glibc-based Linux distributions, extract the `tar.gz` for your architecture and run `./artemio` from the extracted directory. The portable build requires the usual Electron desktop libraries and the PulseAudio tools `pactl` and `parec` from your distribution.
 
 - The default GigaAM v4 download is cached in `${XDG_CONFIG_HOME:-$HOME/.config}/Artёmio/models`. [Other speech models](#speech-model-downloads)
 - The app records the selected microphone and playback from the default output using PulseAudio or the PulseAudio service in PipeWire (`pipewire-pulse`). Start a new recording after changing the default output.
@@ -353,6 +413,10 @@ Artёmio uses `agy acp` for replies and reopens its Antigravity chats from Histo
 
 Desktop chats appear with an **Antigravity Desktop** label when they are saved locally in the selected profile. Artёmio imports the chat on first open and continues from its context in a local copy under `artemio-imports/` in that profile. You can reopen that copy from History. The original conversation in Desktop is preserved.
 
+<p align="center">
+  <img src="docs/media/divider-terminal.svg" width="560" alt="">
+</p>
+
 ## Terminal controls
 
 **macOS DMG.** Open the disk image, run `Artёmio.pkg` and authorize the installation as an administrator. The installer places the app in Applications and creates `/usr/local/bin/artemio-cli`. You can run the command from any directory in the standard macOS terminal. No separate Node.js installation or shell configuration is required.
@@ -401,42 +465,42 @@ The CLI uses a local socket or a Windows named pipe. While enabled, programs wit
 
 | Action | macOS | Windows / Linux |
 | --- | --- | --- |
-| Keyboard navigation and current shortcuts | F1 | F1 |
-| Next / previous area | F6 / Shift + F6 | F6 / Shift + F6 |
-| Find in the current chat or Dashboard page | ⌘ + F | Ctrl + F |
-| Command palette in Artёmio windows | ⌘ + K | Ctrl + K |
-| Send message, queued attachments and new speech | ⌘ + Enter | Ctrl + Alt + Enter |
-| Queue a screenshot | ⌘ + Shift + Enter | Ctrl + Alt + Shift + Enter |
-| Previous / next reply | ⌘ + ← / → | Ctrl + Alt + ← / → |
-| Start / end recording session | ⌘ + Shift + S | Ctrl + Alt + Shift + S |
-| Hide / show all windows | ⌘ + Shift + H | Ctrl + Alt + Shift + H |
-| Capture screen and send (Quick Assist) | Ctrl + Option + `\` | Ctrl + Alt + `\` |
-| Listen / Pause | Ctrl + Option + L | Ctrl + Alt + L |
-| New chat | Ctrl + Option + N | Ctrl + Alt + N |
-| Show / hide my notes | Ctrl + Option + M | Ctrl + Alt + M |
-| Toggle screenshot transcription | Ctrl + Option + T | Ctrl + Alt + T |
-| Show / hide panel | Ctrl + Option + Space | Ctrl + Alt + Space |
-| Focus question input | Ctrl + Option + P | Ctrl + Alt + P |
-| Move panel (hold to keep moving) | ⌘ + Shift + arrow | Ctrl + Alt + Shift + arrow |
-| Scroll answers in Artёmio | ⌘ + ↑ / ↓ | Ctrl + ↑ / ↓ |
-| Send a quick reply in Artёmio | ⌘ + 1 through ⌘ + 9 | Ctrl + 1 through Ctrl + 9 |
-| Open Dashboard in Artёmio | ⌘ + , | Ctrl + , |
-| Replay the latest reply | Ctrl + Option + R | — |
+| Keyboard navigation and current shortcuts | <kbd>F1</kbd> | <kbd>F1</kbd> |
+| Next / previous area | <kbd>F6</kbd> / <kbd>Shift</kbd> <kbd>F6</kbd> | <kbd>F6</kbd> / <kbd>Shift</kbd> <kbd>F6</kbd> |
+| Find in the current chat or Dashboard page | <kbd>⌘</kbd> <kbd>F</kbd> | <kbd>Ctrl</kbd> <kbd>F</kbd> |
+| Command palette in Artёmio windows | <kbd>⌘</kbd> <kbd>K</kbd> | <kbd>Ctrl</kbd> <kbd>K</kbd> |
+| Send message, queued attachments and new speech | <kbd>⌘</kbd> <kbd>Enter</kbd> | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Enter</kbd> |
+| Queue a screenshot | <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd> | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd> |
+| Previous / next reply | <kbd>⌘</kbd> <kbd>←</kbd> / <kbd>⌘</kbd> <kbd>→</kbd> | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>←</kbd> / <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>→</kbd> |
+| Start / end recording session | <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>S</kbd> | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>S</kbd> |
+| Hide / show all windows | <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>H</kbd> | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>H</kbd> |
+| Capture screen and send (Quick Assist) | <kbd>Ctrl</kbd> <kbd>Option</kbd> <kbd>&#92;</kbd> | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>&#92;</kbd> |
+| Listen / Pause | <kbd>Ctrl</kbd> <kbd>Option</kbd> <kbd>L</kbd> | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>L</kbd> |
+| New chat | <kbd>Ctrl</kbd> <kbd>Option</kbd> <kbd>N</kbd> | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>N</kbd> |
+| Show / hide my notes | <kbd>Ctrl</kbd> <kbd>Option</kbd> <kbd>M</kbd> | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>M</kbd> |
+| Toggle screenshot transcription | <kbd>Ctrl</kbd> <kbd>Option</kbd> <kbd>T</kbd> | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>T</kbd> |
+| Show / hide panel | <kbd>Ctrl</kbd> <kbd>Option</kbd> <kbd>Space</kbd> | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Space</kbd> |
+| Focus question input | <kbd>Ctrl</kbd> <kbd>Option</kbd> <kbd>P</kbd> | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>P</kbd> |
+| Move panel (hold to keep moving) | <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>arrow</kbd> | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>arrow</kbd> |
+| Scroll answers in Artёmio | <kbd>⌘</kbd> <kbd>↑</kbd> / <kbd>⌘</kbd> <kbd>↓</kbd> | <kbd>Ctrl</kbd> <kbd>↑</kbd> / <kbd>Ctrl</kbd> <kbd>↓</kbd> |
+| Send a quick reply in Artёmio | <kbd>⌘</kbd> <kbd>1</kbd> through <kbd>⌘</kbd> <kbd>9</kbd> | <kbd>Ctrl</kbd> <kbd>1</kbd> through <kbd>Ctrl</kbd> <kbd>9</kbd> |
+| Open Dashboard in Artёmio | <kbd>⌘</kbd> <kbd>,</kbd> | <kbd>Ctrl</kbd> <kbd>,</kbd> |
+| Replay the latest reply | <kbd>Ctrl</kbd> <kbd>Option</kbd> <kbd>R</kbd> | — |
 
-In **Dashboard → Settings**, press **⌘ + F** on macOS or **Ctrl + F** on Windows and Linux to focus **Find a setting**. Type part of a label, choose a match with ↑ or ↓ and press Enter to jump to it. Esc clears the search. In **History**, the same shortcut focuses chat search. Use ↓ to move from the search field to the first result.
+In **Dashboard → Settings**, press <kbd>⌘</kbd> + <kbd>F</kbd> on macOS or <kbd>Ctrl</kbd> + <kbd>F</kbd> on Windows and Linux to focus **Find a setting**. Type part of a label, choose a match with <kbd>↑</kbd> or <kbd>↓</kbd> and press <kbd>Enter</kbd> to jump to it. <kbd>Esc</kbd> clears the search. In **History**, the same shortcut focuses chat search. Use <kbd>↓</kbd> to move from the search field to the first result.
 
 Under **Settings → General settings → On startup → What to open**, choose **Dashboard** (the default), **Last chat** or **New chat**. **Last chat** reopens the chat you had open when you quit, including your draft. **New chat** opens a blank chat and keeps the previous chat and draft in History. In mini mode, **Dashboard** opens your last chat in the widget. After a crash, Artёmio first tries to recover the interrupted chat.
 
-The Artёmio widget stays above other windows. Choose **Widget** on Home or click the small window icon at the top right of the chat. Drag the widget by its title. Drag the lower-right corner to resize it. Double-click the corner to restore the default size. Artёmio remembers the position, width and separate heights for the collapsed and expanded widget. If the widget is visible when you quit Artёmio, it reopens in the same spot by default. This also applies when you start a new chat on launch. Incognito chats are excluded. To open the widget on every launch, turn on **Settings → General settings → On startup → Always open in mini mode**. The chat expands for replies. Press **Esc** or click the arrow to the left of the input to collapse it. Click the diagonal arrows to return to the full panel with the same chat and draft.
+The Artёmio widget stays above other windows. Choose **Widget** on Home or click the small window icon at the top right of the chat. Drag the widget by its title. Drag the lower-right corner to resize it. Double-click the corner to restore the default size. Artёmio remembers the position, width and separate heights for the collapsed and expanded widget. If the widget is visible when you quit Artёmio, it reopens in the same spot by default. This also applies when you start a new chat on launch. Incognito chats are excluded. To open the widget on every launch, turn on **Settings → General settings → On startup → Always open in mini mode**. The chat expands for replies. Press <kbd>Esc</kbd> or click the arrow to the left of the input to collapse it. Click the diagonal arrows to return to the full panel with the same chat and draft.
 
-**Keyboard First** works in the chat and Dashboard. Press **F1** to see your current shortcuts. Use **F6** or **Shift+F6** to switch areas and **Tab** or **Shift+Tab** to move between controls. Use the arrow keys in toolbars and lists, **Home** or **End** to jump to either end, and **Enter** or **Space** to activate a button. Press **Esc** to close a dialog or go back.
+**Keyboard First** works in the chat and Dashboard. Press <kbd>F1</kbd> to see your current shortcuts. Use <kbd>F6</kbd> or <kbd>Shift</kbd> + <kbd>F6</kbd> to switch areas and <kbd>Tab</kbd> or <kbd>Shift</kbd> + <kbd>Tab</kbd> to move between controls. Use the arrow keys in toolbars and lists, <kbd>Home</kbd> or <kbd>End</kbd> to jump to either end, and <kbd>Enter</kbd> or <kbd>Space</kbd> to activate a button. Press <kbd>Esc</kbd> to close a dialog or go back.
 
-- In the chat or transcript, use **↑ ↓** to select a message, **Enter** to reach its actions and **Esc** to return to the message.
-- Among attachments, use **← →** to select a file and **Delete** to remove it. In the **@** file suggestions, press **Tab** to change the search folder and **Shift+Tab** to return to the draft.
-- In the screen region picker, use the arrows to move, **Shift** with arrows to resize and **Option** or **Alt** for one-pixel steps. Press **Tab** to switch monitors and **Enter** to confirm.
-- When the teleprompter follows your voice, focus the text and use **Option+← / →** on macOS or **Ctrl+← / →** on Windows and Linux to move by one word.
+- In the chat or transcript, use <kbd>↑</kbd> <kbd>↓</kbd> to select a message, <kbd>Enter</kbd> to reach its actions and <kbd>Esc</kbd> to return to the message.
+- Among attachments, use <kbd>←</kbd> <kbd>→</kbd> to select a file and <kbd>Delete</kbd> to remove it. In the **@** file suggestions, press <kbd>Tab</kbd> to change the search folder and <kbd>Shift</kbd> + <kbd>Tab</kbd> to return to the draft.
+- In the screen region picker, use the arrows to move, <kbd>Shift</kbd> with arrows to resize and <kbd>Option</kbd> or <kbd>Alt</kbd> for one-pixel steps. Press <kbd>Tab</kbd> to switch monitors and <kbd>Enter</kbd> to confirm.
+- When the teleprompter follows your voice, focus the text and use <kbd>Option</kbd> + <kbd>←</kbd> / <kbd>Option</kbd> + <kbd>→</kbd> on macOS or <kbd>Ctrl</kbd> + <kbd>←</kbd> / <kbd>Ctrl</kbd> + <kbd>→</kbd> on Windows and Linux to move by one word.
 
-**Command palette.** Press **⌘K** on macOS or **Ctrl+K** on Windows and Linux in the chat or Dashboard. Type part of a command, select it with **↑ ↓** or **Page Up / Page Down** and press **Enter**. You can also use **More** in the chat or the command search button in the Dashboard.
+**Command palette.** Press <kbd>⌘</kbd> + <kbd>K</kbd> on macOS or <kbd>Ctrl</kbd> + <kbd>K</kbd> on Windows and Linux in the chat or Dashboard. Type part of a command, select it with <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>Page Up</kbd> / <kbd>Page Down</kbd> and press <kbd>Enter</kbd>. You can also use **More** in the chat or the command search button in the Dashboard.
 
 **Window size.** Resize the panel down to 360 pixels. Below 590 pixels the transcript appears above the chat in split view. On Windows 11, hover over Maximize to choose a Snap Layout.
 
@@ -461,9 +525,9 @@ Settings stay in a local `mcp.json` file outside chat exports. The address, comm
 
 **KDE Plasma.** With the .deb package and python3-gi installed, enable **Search chats in KRunner** in the Dashboard **⋯** menu. Try `artemio project` in KRunner. Search works while the app is running and pauses in privacy mode and incognito chats. Other apps with session D-Bus access can also search saved chats and see matching titles.
 
-**Chat and transcript.** Click the two-column button next to **Chat**. Widen the panel to read the transcript alongside replies. Each side scrolls independently. Notes remain under **Session**. **Focus mode** keeps recording controls within reach. Click it again or press **Esc** to exit.
+**Chat and transcript.** Click the two-column button next to **Chat**. Widen the panel to read the transcript alongside replies. Each side scrolls independently. Notes remain under **Session**. **Focus mode** keeps recording controls within reach. Click it again or press <kbd>Esc</kbd> to exit.
 
-**Separate windows.** In the full panel, select **Chat** or **Session** and click ↗ beside the two-column button. You can move and resize each window independently. Both update live. Ask questions and start or pause recording in either window. Enter submits, Shift+Enter inserts a line break. Send or remove pending attachments in the main panel first. Click **Return to panel** or select the tab in the panel to dock it. Switching chats closes both windows.
+**Separate windows.** In the full panel, select **Chat** or **Session** and click ↗ beside the two-column button. You can move and resize each window independently. Both update live. Ask questions and start or pause recording in either window. <kbd>Enter</kbd> submits, <kbd>Shift</kbd> + <kbd>Enter</kbd> inserts a line break. Send or remove pending attachments in the main panel first. Click **Return to panel** or select the tab in the panel to dock it. Switching chats closes both windows.
 
 **Desktop actions.** In Shortcuts on Mac, choose Artёmio and select **New chat**, **Start recording**, **Choose mode**, **Open History**, **Open Modes** or **Open Settings**. On macOS 26 or later these actions also appear in Spotlight. On Windows and Linux, use the app shortcut menu. Recording requires confirmation. Chat content stays out of the system index. The [launcher](src/main/desktop-actions.cjs) also accepts one of `--artemio-page=new-chat`, `--artemio-page=start-recording`, `--artemio-page=choose-mode`, `--artemio-page=history`, `--artemio-page=modes` or `--artemio-page=settings`.
 
@@ -483,29 +547,29 @@ In **Appearance**, select **Use system color** if available to follow changes to
 
 On macOS, open **Materials** and click the eye next to a linked file to preview the original in Quick Look. This action is unavailable when content protection is on.
 
-**My notes.** Click **Notes** beside **Teleprompter** to type in a separate window during a meeting. Use **+** or **Cmd+N** for a new tab. Edit the filename at the top of the window. Artёmio saves your edits locally with this chat. Generating session notes leaves your files untouched and does not send their contents to the model.
+**My notes.** Click **Notes** beside **Teleprompter** to type in a separate window during a meeting. Use **+** or <kbd>Cmd</kbd> + <kbd>N</kbd> for a new tab. Edit the filename at the top of the window. Artёmio saves your edits locally with this chat. Generating session notes leaves your files untouched and does not send their contents to the model.
 
-Press **Ctrl+Option+M** on Mac or **Ctrl+Alt+M** on Windows and Linux to show or hide your notes from any app. The main panel can stay hidden. Show the editor again in the same chat to resume typing in the same tab with your cursor, selection and scroll position preserved.
+Press <kbd>Ctrl</kbd> + <kbd>Option</kbd> + <kbd>M</kbd> on Mac or <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd> on Windows and Linux to show or hide your notes from any app. The main panel can stay hidden. Show the editor again in the same chat to resume typing in the same tab with your cursor, selection and scroll position preserved.
 
-Press **Esc** in the editor to hide your notes and return to the previous window. If the search bar, a menu or a confirmation dialog is open, the first press dismisses it. On Windows and Linux, the window manager controls which external window regains focus.
+Press <kbd>Esc</kbd> in the editor to hide your notes and return to the previous window. If the search bar, a menu or a confirmation dialog is open, the first press dismisses it. On Windows and Linux, the window manager controls which external window regains focus.
 
-**Canvases.** Click the pencil next to **+** or press **Cmd+Shift+N** (**Ctrl+Shift+N** on Windows and Linux). Each canvas opens in its own tab. Draw with the pen or highlighter, or add shapes, lines, arrows and labels. Hold **Shift** for squares, circles and horizontal or vertical lines.
+**Canvases.** Click the pencil next to **+** or press <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd> (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd> on Windows and Linux). Each canvas opens in its own tab. Draw with the pen or highlighter, or add shapes, lines, arrows and labels. Hold <kbd>Shift</kbd> for squares, circles and horizontal or vertical lines.
 
-Copy a screenshot and press **Cmd+V** on the canvas (**Ctrl+V** on Windows and Linux). On Mac, **Control+Shift+Cmd+4** copies a selected screen area directly to the clipboard. Circle a detail, highlight text or point to it with an arrow. The eraser removes only annotations. Use **Select and move** to drag or delete a screenshot. Drag a corner to resize it proportionally.
+Copy a screenshot and press <kbd>Cmd</kbd> + <kbd>V</kbd> on the canvas (<kbd>Ctrl</kbd> + <kbd>V</kbd> on Windows and Linux). On Mac, <kbd>Control</kbd> + <kbd>Shift</kbd> + <kbd>Cmd</kbd> + <kbd>4</kbd> copies a selected screen area directly to the clipboard. Circle a detail, highlight text or point to it with an arrow. The eraser removes only annotations. Use **Select and move** to drag or delete a screenshot. Drag a corner to resize it proportionally.
 
-To paste an annotated screenshot into chat, press **Cmd+C** (**Ctrl+C** on Windows and Linux) on the canvas or click **Copy as image**. This copies the entire drawing without the grid or selection handles. Press **Cmd+V** (**Ctrl+V**) in the message field to attach the image to your draft without saving a file. While editing a label or title, **Cmd+C** copies the selected text.
+To paste an annotated screenshot into chat, press <kbd>Cmd</kbd> + <kbd>C</kbd> (<kbd>Ctrl</kbd> + <kbd>C</kbd> on Windows and Linux) on the canvas or click **Copy as image**. This copies the entire drawing without the grid or selection handles. Press <kbd>Cmd</kbd> + <kbd>V</kbd> (<kbd>Ctrl</kbd> + <kbd>V</kbd>) in the message field to attach the image to your draft without saving a file. While editing a label or title, <kbd>Cmd</kbd> + <kbd>C</kbd> copies the selected text.
 
 PNG and SVG exports include the screenshot and its annotations. When importing a chat from JSON, include files to restore screenshots. By default, device sync transfers only the annotations. To sync screenshots too, select **Sent images, document text and canvas images** on both devices. This includes screenshots already saved on your canvases.
 
-Use **Select and move** to drag objects, change colors and stroke widths, or resize shapes by their corners. Double-click a label to edit it. The eraser removes a whole stroke or object. Use the hand tool or hold **Option** while dragging to pan. Click **Fit drawing** by the zoom controls to bring the whole diagram into view.
+Use **Select and move** to drag objects, change colors and stroke widths, or resize shapes by their corners. Double-click a label to edit it. The eraser removes a whole stroke or object. Use the hand tool or hold <kbd>Option</kbd> while dragging to pan. Click **Fit drawing** by the zoom controls to bring the whole diagram into view.
 
 The download arrow saves the entire drawing as a PNG. Choose **More → Export as SVG** for a vector file. Canvases stay editable in History and in chats transferred via JSON. History search matches names and labels.
 
 Your first note starts as **TXT**. Select some text and change its font, size or color to switch to **RTF**. This format also supports alignment, lists and interactive checkboxes. The editor asks before removing formatting when you switch back to plain text. In **Markdown**, the toolbar inserts markup and the eye button opens a preview.
 
-Drop files into the window or press **Cmd+O**. The editor opens copies of TXT and Markdown files. On macOS it also imports RTF with basic formatting. Images and complex RTF layouts are omitted. Use **Cmd+F** to find text and **Cmd+Option+F** to find and replace. On Windows and Linux, use **Ctrl** for **Cmd** and **Alt** for **Option**.
+Drop files into the window or press <kbd>Cmd</kbd> + <kbd>O</kbd>. The editor opens copies of TXT and Markdown files. On macOS it also imports RTF with basic formatting. Images and complex RTF layouts are omitted. Use <kbd>Cmd</kbd> + <kbd>F</kbd> to find text and <kbd>Cmd</kbd> + <kbd>Option</kbd> + <kbd>F</kbd> to find and replace. On Windows and Linux, use <kbd>Ctrl</kbd> for <kbd>Cmd</kbd> and <kbd>Alt</kbd> for <kbd>Option</kbd>.
 
-In **History**, choose **My notes** next to a chat or search by filename or text. Click the download arrow or press **Cmd+Shift+S** to export the selected file. The chat’s TXT export includes the text of every note. JSON also preserves formatting. Incognito notes stay in memory until you leave the chat and cannot be exported.
+In **History**, choose **My notes** next to a chat or search by filename or text. Click the download arrow or press <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> to export the selected file. The chat’s TXT export includes the text of every note. JSON also preserves formatting. Incognito notes stay in memory until you leave the chat and cannot be exported.
 
 Artёmio hides this window for its own screenshots and always requests capture exclusion on macOS and Windows. Other apps may still capture it. Share a specific window if you need to keep notes private.
 
@@ -528,7 +592,7 @@ Use the page button to switch between the document layout and enlarged text. PDF
 <details>
 <summary><strong>Recording, speaker labels and session notes</strong></summary>
 
-- **Start session** begins recording. Enter sends your message, attachments and new speech. The Send shortcut also works outside Artёmio. **End session** stops capture. Use **Generate notes** or **Update notes** in **Session**. To automate this, enable **Settings → General settings → Answers → Generate notes when ending a session**. It is off by default. When enabled, the provider receives new transcript fragments and any existing notes.
+- **Start session** begins recording. <kbd>Enter</kbd> sends your message, attachments and new speech. The Send shortcut also works outside Artёmio. **End session** stops capture. Use **Generate notes** or **Update notes** in **Session**. To automate this, enable **Settings → General settings → Answers → Generate notes when ending a session**. It is off by default. When enabled, the provider receives new transcript fragments and any existing notes.
 - Before saving notes, Artёmio checks Cyrillic words for stray letters from other scripts. It allows Latin letters in names and technical terms. If the transcript cannot resolve a suspected typo, Artёmio may send the affected words and short excerpts to the same provider in one extra request. Request preview applies to this step too. If the check fails, your previous notes stay intact.
 - Starting a recording session opens **Session**, with the live transcript and notes side by side. You can select and copy text from the transcript. Press **?** next to an utterance to open an explanation in a dialog over the session. The reply stays below the utterance. Press **?** again to read the saved explanation, or choose **Regenerate** in the dialog to get a new one.
 - **Automatic replies** are off by default. Enable them in **Quick settings** or **Dashboard → Settings → General settings → Answers**. Artёmio waits for transcription and a pause of about two seconds, adapting to the conversation. It can skip filler words and unfinished remarks. If someone starts speaking again, it waits.
@@ -536,7 +600,7 @@ Use the page button to switch between the document layout and enlarged text. PDF
 - **Dashboard → Settings → General settings → Audio → Speaker diarization** adds numbered labels to computer audio. Enable it before Listen. Choose **Pyannote Community-1** (default, 34 MB), **Sherpa-ONNX** (33 MB) or **FluidAudio / Core ML** (Apple silicon Macs, 14 MB). Models download on first use and run locally. Speech can appear without labels during setup. Artёmio matches voices using speech without overlaps and keeps the numbers across pauses. GigaAM uses word timing when available. Other recognizers receive each speaker’s audio separately.
 - **Refine speakers after the meeting** is optional with any of these models. Community-1 reviews longer blocks of computer audio in memory. When you select **End session**, Artёmio reconciles speaker numbers across blocks before generating notes. It keeps the text and microphone entries unchanged. Pausing keeps the review pending. Switching chats, disabling the feature or quitting discards the pending review. There is no additional recording file. A later meeting may assign different numbers.
 - **General settings → Audio → Hardware acceleration** is on by default. Echo suppression uses SIMD instructions to check several playback delays at once. Community-1 can use a local accelerator to compare voices during a meeting and when refining speaker labels. Once the live model loads, its settings show the selected provider. If acceleration fails, Artёmio retries on the CPU. Restart Artёmio after changing this setting. Semantic search and reranking share this switch. On macOS, the E5 search model always runs on the CPU. Speech recognition and interface rendering have separate settings.
-- On macOS, turn on **Speak answers** and choose an **Audio output** in **Quick settings** or **General settings → Answers**. Artёmio reads completed replies using a local macOS voice. Click the speaker button below a reply to hear it again, or press **Ctrl + Option + R** for the latest reply in the current chat. Playback stops when the output disconnects or the other speaker resumes.
+- On macOS, turn on **Speak answers** and choose an **Audio output** in **Quick settings** or **General settings → Answers**. Artёmio reads completed replies using a local macOS voice. Click the speaker button below a reply to hear it again, or press <kbd>Ctrl</kbd> + <kbd>Option</kbd> + <kbd>R</kbd> for the latest reply in the current chat. Playback stops when the output disconnects or the other speaker resumes.
 
 </details>
 
@@ -545,7 +609,7 @@ Use the page button to switch between the document layout and enlarged text. PDF
 
 - **Talk to GPT Live.** Select Codex and click **Live** next to the message field. Speak when the status reads “Microphone on”. GPT replies aloud and both sides of the conversation appear in the chat. Click the microphone to mute or unmute. Click **End Live** or send a text message to continue typing in the same thread. Hiding the panel ends the call.
 - Choose **Quick settings → GPT Live voice** before a call. If the picker says this also changes your ChatGPT voice, the choice is saved to the connected ChatGPT account. Older Codex versions save the choice in Artёmio only. End an active call before changing voices.
-- **Files during Live.** Attach a screenshot or files, leave the message field empty and press Enter to share them without ending the call. Codex reads images and summarizes large document batches in a separate request. Live receives text. Sending a typed message with the files ends Live and switches to text chat.
+- **Files during Live.** Attach a screenshot or files, leave the message field empty and press <kbd>Enter</kbd> to share them without ending the call. Codex reads images and summarizes large document batches in a separate request. Live receives text. Sending a typed message with the files ends Live and switches to text chat.
 - Live pauses session recording and stops local speech playback. Click **Resume recording** or **Start session** to switch back to the overlay assistant. Your automatic reply and playback settings stay in place.
 - Live requires voice access through Codex. It uses your system default microphone and audio output, sending microphone audio to OpenAI over WebRTC. Artёmio starts the call with the mode instructions, enabled user context and recent chat messages within the Codex limit. This may include text from previously sent documents. Live does not automatically share system audio, screenshots, drafts, queued attachments or unsent transcript entries. Artёmio saves Live captions without recording the call audio.
 
@@ -574,15 +638,15 @@ In **Quick settings → Always use screen context**, select one or more monitors
 <summary><strong>Screenshots, file search and attachments</strong></summary>
 
 - Open **Quick settings** in the floating window to choose the microphone and screenshot source, change window opacity and text size, toggle **User context** or **Knowledge base**, and open **Manage context…**. Turn off **Queue multiple screenshots** to keep only the latest captured screenshot alongside attached files.
-- In **Quick settings → Screenshot source**, choose a monitor, **Select a region…** or **Choose a window…**. Drag across one monitor to mark a rectangle, or click a window thumbnail. Esc keeps your previous selection. Use **Screenshot** or its shortcut to attach a fresh image each time. The panel temporarily disappears for monitor and region captures.
+- In **Quick settings → Screenshot source**, choose a monitor, **Select a region…** or **Choose a window…**. Drag across one monitor to mark a rectangle, or click a window thumbnail. <kbd>Esc</kbd> keeps your previous selection. Use **Screenshot** or its shortcut to attach a fresh image each time. The panel temporarily disappears for monitor and region captures.
 - As soon as you select a region, Artёmio suggests a name. Keep it or type your own and click **Save**. Click **Skip** to use the region without adding it to the list. You can still choose **Save region…** later.
 - Hover over a saved name in **Screenshot source** or **Screen context source** to see a blue outline around the region on its monitor. Move the pointer away to hide the outline. Click the name to switch regions. The two lists share saved regions and keep independent selections.
-- Select a saved region and reopen the same list to choose **Edit region…**. Drag inside the outline to move it, or drag an edge or corner to resize it. Click **Save** or press Enter to apply the change everywhere this region is selected. Click **Cancel** or press Esc to keep the original bounds.
+- Select a saved region and reopen the same list to choose **Edit region…**. Drag inside the outline to move it, or drag an edge or corner to resize it. Click **Save** or press <kbd>Enter</kbd> to apply the change everywhere this region is selected. Click **Cancel** or press <kbd>Esc</kbd> to keep the original bounds.
 - The same list offers **Rename region…** and **Delete region**. Deleting from **Screenshot source** restores the previous monitor setting. Deleting from **Screen context source** stops continuous capture. If both use the same region, the other source keeps the crop without its name. Screenshots you’ve already attached stay in the chat.
 - A region stays fixed on its monitor. If you change the resolution or rotate the monitor, select the region again. A window capture follows that window as you move it. Select the window again after closing it or restarting Artёmio. On Wayland, the system picker handles screen sharing.
 - Drag files onto the panel or paste a screenshot into the message field. The paperclip accepts multiple documents and images.
 - If a local file changes after attachment, a manual send in the same session offers to go back, send the attached copy or load the new version. You review the new version before sending. After a restart, the attached copy remains available.
-- Type `@` in the message field to find and attach files. Artёmio shows matches from the chat's current folder first, then searches the computer once you type two characters. Use **Change folder…** to set the starting folder for the chat. Wrap names with spaces in quotes, as in `@"Project notes"`. Select a suggestion with the arrow keys and Enter or click it. The selected file is queued for your next message, including in API chats.
+- Type `@` in the message field to find and attach files. Artёmio shows matches from the chat's current folder first, then searches the computer once you type two characters. Use **Change folder…** to set the starting folder for the chat. Wrap names with spaces in quotes, as in `@"Project notes"`. Select a suggestion with the arrow keys and <kbd>Enter</kbd> or click it. The selected file is queued for your next message, including in API chats.
 - To send the current screen and recent speech together, use **… → Quick Assist · send screen and speech** or its keyboard shortcut. To add a screenshot automatically to typed questions without attachments, enable **Include screen with typed questions** in **General settings → Answers**. It is off by default. With a text-only model, Artёmio sends the question without taking a screenshot.
 - To check what was included, enable **General settings → Answers → Show request details under questions**.
 
@@ -639,16 +703,20 @@ In **Quick settings → Always use screen context**, select one or more monitors
 
 - Code blocks get syntax highlighting automatically. After a response finishes, click the language label on a code block to open **Code language**. **Remember for this chat** sets the preferred programming language for future code in that chat. **Regenerate** sends the block to the selected provider for translation into another language, adds the result to **Code history**, and remembers that language for the chat. The original remains available in **Code history**.
 - Artёmio asks the model to identify distinct paths automatically. When the model marks multiple paths in an architecture diagram, select a scenario above the diagram to highlight its components and connections. You can zoom and drag the diagram. Database schemas show tables, keys and references.
-- Open **Find in chat** from the **···** menu or use its shortcut while Artёmio has focus. Press Enter or Shift + Enter to move between highlighted matches and Esc to close the search.
+- Open **Find in chat** from the **···** menu or use its shortcut while Artёmio has focus. Press <kbd>Enter</kbd> or <kbd>Shift</kbd> + <kbd>Enter</kbd> to move between highlighted matches and <kbd>Esc</kbd> to close the search.
 - In **Dashboard → History**, search chats, notes, and transcripts. **Current chat · TXT** saves a readable copy. **Export JSON…** lets you select chats to transfer. **Import JSON…** adds independent copies of selected chats from a chat or profile export. Use **Edit** to export or delete selected chats. Linked sessions can open in the corresponding Codex or Claude Code client.
 - To quit, choose **··· → Quit Artёmio** in the top right of the Dashboard or the bottom left of the floating panel.
 - **…** contains Quick Assist, Transcript, Notes, New chat and Dashboard. On macOS, the menu-bar icon also opens the Dashboard when Privacy mode is off. Use the eye icon to turn Privacy mode on or off. The panel stays open.
 - Choose **Home → Incognito** or **… → New incognito chat** for a chat without local history. Ending a recording leaves the chat open so you can review the transcript and generate notes. Closing the chat, switching chats or quitting Artёmio discards the conversation, draft, attachments, transcript and notes.
   - Incognito chats stay out of search, statistics, exports, profile memory and crash recovery. The teleprompter imports documents as text. Privacy mode for screen sharing works independently.
   - Providers may retain data you send. A crash can leave temporary files from audio processing, document conversion or Antigravity.
-- In a regular chat, **New chat** (also ⌘ + N on macOS and Ctrl + N on Windows and Linux) leaves an already fresh chat in place, preserving its draft and queued images.
+- In a regular chat, **New chat** (also <kbd>⌘</kbd> + <kbd>N</kbd> on macOS and <kbd>Ctrl</kbd> + <kbd>N</kbd> on Windows and Linux) leaves an already fresh chat in place, preserving its draft and queued images.
 
 </details>
+
+<p align="center">
+  <img src="docs/media/divider-limits.svg" width="560" alt="">
+</p>
 
 ## Limits
 
@@ -709,7 +777,7 @@ In Codex threads it creates, Artёmio disables configured development MCP server
 In **General** mode, ask Codex to find a project, inspect code or suggest a change. Local file access works with **Web research and higher reasoning** off. Paths and file contents can still reach the model.
 
 1. Click the folder name or **No folder selected** in the chat header. Choose **Add folders…** to add one or more paths to the chat context. Codex starts in the first folder and can refer to the others. Click **−** to the right of a folder to remove it from this chat. Files on disk stay intact.
-2. **With confirmation** is the default for typed and microphone requests. Review the proposed changes, then choose **Apply changes** or **Decline**. Closing the window or pressing Esc declines them. For additional access, review the command or permissions before choosing **Run once** or **Allow for this reply**.
+2. **With confirmation** is the default for typed and microphone requests. Review the proposed changes, then choose **Apply changes** or **Decline**. Closing the window or pressing <kbd>Esc</kbd> declines them. For additional access, review the command or permissions before choosing **Run once** or **Allow for this reply**.
 3. **Without confirmation** lets Codex edit files and run commands in the selected folders for both typed and microphone requests. Adding a folder turns this option off. Each chat remembers its own folders and setting across restarts. If a folder is replaced or becomes unavailable, select it again.
 
 With automatic replies on, speech picked up by the microphone can trigger an edit request. **Me** identifies the audio source and cannot verify who spoke. Computer audio alone cannot authorize an edit.
@@ -779,6 +847,10 @@ Recording and GPT Live resume automatically only if active before the crash. Liv
 Artёmio transcribes saved WAV segments from the pending queue locally and adds the text to the original chat. The most recent edits and audio still in memory can be lost. To avoid duplicate charges or file edits, Artёmio leaves interrupted AI requests for you to retry with **··· → Retry request** under the reply.
 
 </details>
+
+<p align="center">
+  <img src="docs/media/divider-code.svg" width="560" alt="">
+</p>
 
 ## Tech stack
 
@@ -948,3 +1020,12 @@ Artёmio runs [Pyannote Community-1](https://huggingface.co/pyannote/speaker-dia
 The first macOS or Windows build downloads [tinyASR](https://github.com/dkaraush/tinyasr) source files to `.build/tinyasr` and verifies each file against the [pinned sizes and SHA-256 digests](native/tinyasr/source.json). The release source ZIP includes these files in `third-party/tinyasr`. Models download separately the first time you select tinyASR.
 
 The diagrams use Lucide and Feather icons. [Icon license](src/renderer/panel/diagram-icons.LICENSE.txt)
+
+Provider logos in the header come from [Lobe Icons](https://github.com/lobehub/lobe-icons). [MIT license](docs/icons/providers/LICENSE.txt)
+
+<p align="center">
+  <img src="docs/media/signature.svg" width="560" alt="Artёmio"><br>
+  <a href="https://github.com/avslyv/artemio/releases/latest">Download</a> ·
+  <a href="https://avslyv.github.io/getartemio/guide/">Docs</a> ·
+  <a href="#readme-top">↑&nbsp;Back&nbsp;to&nbsp;top</a>
+</p>

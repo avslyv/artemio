@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="136" viewBox="0 0 560 136" role="img">
+  <title>Artёmio · Star on GitHub</title>
+  <defs>
+    <linearGradient id="signal" gradientUnits="userSpaceOnUse" x1="58" x2="276">
+      <stop stop-color="#b59af9"/>
+      <stop offset=".48" stop-color="#7788f0"/>
+      <stop offset="1" stop-color="#798cf8" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".28" y2="1">
+      <stop stop-color="#ffe486"/>
+      <stop offset=".46" stop-color="#ffb02c"/>
+      <stop offset="1" stop-color="#ce590c"/>
+    </linearGradient>
+    <linearGradient id="gold" x1=".2" x2=".77" y2="1">
+      <stop stop-color="#fff5a6"/>
+      <stop offset=".37" stop-color="#ffdf4f"/>
+      <stop offset=".73" stop-color="#ffb528"/>
+      <stop offset="1" stop-color="#ff8627"/>
+    </linearGradient>
+    <linearGradient id="glint">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".58" stop-color="white" stop-opacity=".65"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#ffbc41" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#ffb531" stop-opacity="0"/>
+    </radialGradient>
+    <path id="star" d="M-5-36 Q0-47 5-36 L12-21 Q13.5-18 17-17.5 L33.5-15
+      Q46-13 37-4 L25 7.5 Q22.5 10 23 13.5 L26 30 Q28 42 17 36.5
+      L3.2 29 Q0 27.3-3.2 29 L-17 36.5 Q-28 42-26 30 L-23 13.5
+      Q-22.5 10-25 7.5 L-37-4 Q-46-13-33.5-15 L-17-17.5 Q-13.5-18-12-21Z"/>
+    <clipPath id="face"><use href="#star"/></clipPath>
+    <path id="spark" d="M0-10C1-3 2-1.6 8 0 2 1.6 1 3 0 10-1 3-2 1.6-8 0-2-1.6-1-3 0-10Z"/>
+    <!-- The five bars echo the microphone waveform in the app icon. -->
+    <g id="voice" stroke-linecap="round" stroke-width="4.3">
+      <path d="M-14-2v5M14-2v5"/>
+      <path style="--lag:.07s" d="M-7-6v13M7-6v13"/>
+      <path style="--lag:.14s" d="M0-11v23"/>
+    </g>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .bars path { animation: wave 4.8s ease-in-out infinite; animation-delay: var(--lag) }
+      #voice path { animation: echo 4.8s ease-in-out infinite; animation-delay: var(--lag, 0s) }
+      .charge { animation: charge 4.8s ease-in infinite }
+      .badge { animation: bounce 4.8s ease-in-out infinite }
+      .burst { animation: burst 4.8s ease-out infinite }
+      .ring { animation: ring 4.8s ease-out infinite }
+      .shine { animation: shine 4.8s ease-in-out infinite }
+      .twinkle { animation: twinkle 4.8s ease-in-out infinite }
+      @keyframes wave {
+        0%, 100% { transform: scaleY(1) }
+        6% { transform: scaleY(1.7) }
+        12% { transform: scaleY(.42) }
+        20% { transform: scaleY(1.15) }
+        30%, 64% { transform: scaleY(.6) }
+        43%, 84% { transform: scaleY(1.25) }
+        93% { transform: scaleY(.84) }
+      }
+      @keyframes echo {
+        20%, 45% { transform: scaleY(1) }
+        25%, 36% { transform: scaleY(.55) }
+        30%, 40% { transform: scaleY(1.2) }
+      }
+      @keyframes charge {
+        0% { transform: translateX(266px) scale(.3); opacity: 0 }
+        8%, 22% { opacity: 1 }
+        26%, 100% { transform: translateX(28px) scale(1.2); opacity: 0 }
+      }
+      @keyframes bounce {
+        0%, 100% { transform: translateY(1px) rotate(-4deg) }
+        16% { transform: translateY(-2px) rotate(3deg) }
+        25% { transform: translateY(4px) rotate(-10deg) scale(.84) }
+        32% { transform: translateY(-5px) rotate(8deg) scale(1.2) }
+        39% { transform: translateY(2px) rotate(-4deg) scale(.97) }
+        46% { transform: translateY(-1px) rotate(2deg) scale(1.03) }
+        57% { transform: translateY(2px) }
+        79% { transform: translateY(-2px) rotate(-3deg) }
+      }
+      @keyframes burst {
+        0%, 25% { transform: scale(.48); opacity: 0 }
+        34% { transform: scale(.91); opacity: 1 }
+        50%, 100% { transform: scale(1.12); opacity: 0 }
+      }
+      @keyframes ring {
+        0%, 25% { transform: scale(.4); opacity: 0 }
+        28% { opacity: .8 }
+        43%, 100% { transform: scale(1); opacity: 0 }
+      }
+      @keyframes shine {
+        0%, 35% { transform: translateX(-82px) }
+        55%, 100% { transform: translateX(82px) }
+      }
+      @keyframes twinkle {
+        0%, 100% { transform: scale(.7) }
+        25%, 64%, 82% { transform: scale(.18) rotate(-25deg) }
+        35%, 73% { transform: scale(1.15) rotate(12deg) }
+      }
+    }
+  </style>
+  <g transform="translate(280 68)">
+    <g id="channel">
+      <!-- Delayed peaks travel from the edges toward the star. -->
+      <g class="bars" stroke="url(#signal)" stroke-linecap="round" stroke-width="4" fill="none">
+        <path style="--lag:0s" d="M270-.1V.1"/>
+        <path style="--lag:.09s" d="M261-1V1"/>
+        <path style="--lag:.16s" d="M252-3V3"/>
+        <path style="--lag:.22s" d="M243-6V6"/>
+        <path style="--lag:.28s" d="M234-3V3"/>
+        <path style="--lag:.33s" d="M225-1V1"/>
+        <path style="--lag:.38s" d="M216-4V4"/>
+        <path style="--lag:.43s" d="M207-8V8"/>
+        <path style="--lag:.47s" d="M198-14V14"/>
+        <path style="--lag:.51s" d="M189-8V8"/>
+        <path style="--lag:.55s" d="M180-3V3"/>
+        <path style="--lag:.59s" d="M171-6V6"/>
+        <path style="--lag:.62s" d="M162-12V12"/>
+        <path style="--lag:.65s" d="M153-19V19"/>
+        <path style="--lag:.68s" d="M144-11V11"/>
+        <path style="--lag:.71s" d="M135-5V5"/>
+        <path style="--lag:.74s" d="M126-8V8"/>
+        <path style="--lag:.77s" d="M117-17V17"/>
+        <path style="--lag:.8s" d="M108-26V26"/>
+        <path style="--lag:.83s" d="M99-21V21"/>
+        <path style="--lag:.86s" d="M90-11V11"/>
+        <path style="--lag:.89s" d="M81-5V5"/>
+        <path style="--lag:.92s" d="M72-2V2"/>
+        <path style="--lag:.95s" d="M63-.1V.1"/>
+      </g>
+      <g class="charge" opacity="0">
+        <path fill="#ffbf43" d="M0-2.5 48 0 0 2.5Z"/>
+        <use href="#spark" fill="#ffce55"/>
+      </g>
+    </g>
+    <use href="#channel" transform="scale(-1 1)"/>
+    <ellipse rx="78" ry="66" fill="url(#halo)"/>
+    <circle class="ring" r="65" stroke="#ffbf43" stroke-width="1.5" fill="none" opacity="0"/>
+    <g class="burst" opacity="0">
+      <g fill="#ffb52e">
+        <use href="#spark" x="-76" y="-25"/>
+        <use href="#spark" x="68" y="33"/>
+        <circle cx="31" cy="-56" r="2.5"/>
+        <circle cx="-45" cy="50" r="2"/>
+      </g>
+      <g stroke="#a697ff" stroke-width="3" stroke-linecap="round">
+        <path d="M-37-44l-5-8M59-34l8-5M-61 30l-9 5M24 51l3 7"/>
+      </g>
+    </g>
+    <g transform="translate(39 -34)"><use class="twinkle" href="#spark" fill="#ffb72b"/></g>
+    <g transform="translate(-49 18) scale(.78)"><use class="twinkle" href="#spark" fill="#a794ff" style="animation-delay:-1.6s"/></g>
+    <g class="badge">
+      <use href="#star" y="3" fill="url(#rim)" stroke="url(#rim)" stroke-width="3"/>
+      <use href="#star" fill="url(#gold)" stroke="#ffcf54" stroke-width="2"/>
+      <use href="#star" transform="scale(.94)" fill="none" stroke="#fff9cd" stroke-width="1.5" opacity=".8"/>
+      <path d="M-33-10l17-2.5q6-1 8-6l7-15" fill="none" stroke="#fffce8" stroke-linecap="round" stroke-width="3"/>
+      <use href="#voice" y="1.5" stroke="#fff7bf"/>
+      <use href="#voice" stroke="#ae4c10"/>
+      <g clip-path="url(#face)">
+        <g class="shine" transform="translate(-82)">
+          <rect x="-18" y="-48" width="36" height="96" fill="url(#glint)" transform="skewX(-22)"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -40,11 +40,13 @@ Each macOS build uses a fresh self-signed certificate without notarization. macO
 
 If the GitHub runner has no Metal device, the smoke test checks the MLX, Parakeet and Whisper files and logs a warning. Test speech recognition on an Apple Silicon Mac before publishing.
 
-## Version in the README
+## README downloads and version
 
-When a tag is created or deleted on GitHub, [README splash](https://github.com/avslyv/artemio/actions/workflows/readme-splash.yml) selects the highest version matching `vX.Y.Z` or `X.Y.Z`. Both READMEs can show the new version before the draft is published. If you delete `v0.2.0` on GitHub and only `v0.1.0` remains, the splash returns to `0.1.0`. It disappears when no matching tags remain.
+After you publish a release, [README splash](https://github.com/avslyv/artemio/actions/workflows/readme-splash.yml) reads the [latest published release](https://docs.github.com/en/rest/releases/releases#get-the-latest-release). Tags, drafts and prereleases do not advance the buttons. The workflow checks the uploaded DMG for Apple Silicon, EXE installer for Windows x64 and DEB for Linux amd64. If a package is missing, its button is omitted. The link to all builds stays visible.
 
-GitHub Actions saves both images on the `readme-splash` branch. After a bulk tag change, use **Actions → README splash → Run workflow** or wait for the daily check. To preview locally, run `node scripts/readme-splash.cjs`. The script reads tags from `origin` and writes the SVGs to `.build/readme-splash/`.
+The bot updates both READMEs and both version banners in a single commit on the default branch. It needs permission to push to that branch. Keep the `artemio:downloads`, `artemio:exe` and `artemio:deb` comments in both languages. The script replaces the content between each pair, including the installer name and the Linux command.
+
+To resync after replacing a file, use **Actions → README splash → Run workflow** or wait for the daily check. Unchanged output produces no commit. Run `node scripts/readme-splash.cjs` to preview the files under `.build/readme-splash/` or add `--write` to update the working tree.
 
 ## How updates work
 

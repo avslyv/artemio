@@ -40,11 +40,13 @@ git push origin v0.2.0
 
 Если на машине GitHub нет устройства Metal, тест проверит наличие файлов MLX, Parakeet и Whisper и выведет предупреждение. Перед публикацией проверьте распознавание речи на Mac с чипом Apple.
 
-## Версия в README
+## Ссылки на скачивание и версия в README
 
-После создания или удаления тега на GitHub [README splash](https://github.com/avslyv/artemio/actions/workflows/readme-splash.yml) выбирает наибольшую версию в формате `vX.Y.Z` или `X.Y.Z`. Новая версия может появиться в обоих README ещё до публикации релиза. Если удалить с GitHub тег `v0.2.0` и оставить `v0.1.0`, надпись снова покажет `0.1.0`. Без подходящих тегов она исчезнет.
+После публикации релиза [README splash](https://github.com/avslyv/artemio/actions/workflows/readme-splash.yml) запрашивает [последний стабильный релиз](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) на GitHub. Создание тега, черновика или предварительного релиза не меняет версию в README. Скрипт проверяет, что в релиз загрузили DMG для Apple Silicon, установщик EXE для Windows x64 и DEB для Linux amd64. Если файла нет, соответствующая кнопка скрывается. Ссылка на все сборки остаётся.
 
-GitHub Actions сохраняет обе картинки в ветке `readme-splash`. После массового изменения тегов можно запустить **Actions → README splash → Run workflow** или дождаться ежедневной проверки. Для локального просмотра запустите `node scripts/readme-splash.cjs`. Скрипт прочитает теги с `origin` и запишет SVG в `.build/readme-splash/`.
+Бот обновляет оба README и обе картинки с версией одним коммитом в основной ветке. Для этого ему нужно право на запись в ветку. Сохраните парные комментарии `artemio:downloads`, `artemio:exe` и `artemio:deb` в обоих README. Скрипт заменяет содержимое между ними, включая имя установщика и команду для Linux.
+
+После замены файла можно запустить **Actions → README splash → Run workflow** или дождаться ежедневной проверки. Если изменений нет, бот пропускает коммит. Команда `node scripts/readme-splash.cjs` создаёт копии для проверки в `.build/readme-splash/`. Добавьте `--write`, чтобы обновить файлы в рабочей копии.
 
 ## Как работает обновление
 

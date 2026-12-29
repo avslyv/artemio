@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="224" height="70" viewBox="0 0 224 70" role="img">
+  <title>Windows · EXE · x64</title>
+  <style>
+    .button { fill: #f5f7ff; stroke: #cbd2f4 }
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #18203c }
+    .format { fill: #485274 }
+    .arrow { stroke: #5263c1 }
+    @media (prefers-color-scheme: dark) {
+      .button { fill: #171d2d; stroke: #394362 }
+      text { fill: #f0f3ff }
+      .format { fill: #b7bfdb }
+      .arrow { stroke: #a7b3ff }
+    }
+  </style>
+  <rect class="button" x="3.5" y="2.5" width="217" height="65" rx="12"/>
+  <svg x="20" y="19" width="31" height="31" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18">
+    <linearGradient id="glass" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#b59af9"/>
+      <stop offset=".5" stop-color="#7788f0"/>
+      <stop offset="1" stop-color="#5367ca"/>
+    </linearGradient>
+    <path fill="url(#glass)" d="M1 1h7.5v7.5H1zm8.5 0H17v7.5H9.5zM1 9.5h7.5V17H1zm8.5 0H17V17H9.5z"/>
+  </svg>
+  <text x="64" y="32" font-size="17" font-weight="650">Windows</text>
+  <text class="format" x="64" y="50" font-size="12">EXE · x64</text>
+  <path class="arrow" d="M194 26v12m-5-5 5 5 5-5m-13 6v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
