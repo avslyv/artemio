@@ -4,7 +4,7 @@ const path = require('node:path');
 const { chatMessageText, sessionTitle } = require('../shared/i18n.js');
 const { UiError } = require('../shared/errors.cjs');
 const { THEME_NAME_LIMIT, themeNameKey } = require('../shared/themes.js');
-const { restorePreferences, DEFAULT_SHORTCUTS } = require('./preferences.cjs');
+const { restorePreferences, readStartupView, DEFAULT_SHORTCUTS } = require('./preferences.cjs');
 const { QUICK_REPLY_PROMPTS } = require('../conversation/answer-actions.cjs');
 const { ATTACHED_TEXT_LIMIT } = require('../conversation/session-request.cjs');
 const { defaultModes, SHARED_PROMPT_DEFAULTS } = require('../conversation/mode-presets.cjs');
@@ -193,7 +193,10 @@ function portableChats(source, image, ui) {
 function portableSettings(input) {
   const result = strings(record(input), ['theme', 'accentColor', 'windowsBackdrop', 'processNameMode', 'customWindowTitle', 'uiLocale', 'language', 'speechToText', 'whisperLanguage', 'liveVoice', 'questionFilter', 'replyPace', 'diarizationEngine'], 60);
   if (input.customThemes !== undefined) result.customThemes = list(input.customThemes);
+  const startupView = readStartupView(input);
+  if (startupView) result.startupView = startupView;
   for (const flag of ['autoUpdates', 'previewRequests', 'screenUse', 'transcribeMode', 'smart', 'autoNotes', 'kdeBlur',
+    'startInStealthMode', 'startInMiniMode',
     'contentProtection', 'noFocusWhenPrivate', 'alwaysOnTop', 'interactiveButtons', 'autoReply', 'autoSuggestions', 'micQuestions', 'questionContext', 'ignoreLogistics', 'speakFirstTwo', 'speechCompletion', 'speechCompletionRepair', 'speechCompletionQuestion', 'speakAnswers', 'echoSuppression', 'diarization', 'refineSpeakers',
     'systemContext', 'knowledgeSearch', 'knowledgeAgent', 'multiScreenshot', 'showRequestDetails']) {
     if (typeof input[flag] === 'boolean') result[flag] = input[flag];

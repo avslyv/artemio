@@ -19,7 +19,7 @@ async function reviewWindow(parts, BrowserWindow, { title, source, apply, change
   const cancel = () => result.resolve(false);
   try {
     parts.windows.bindDialogTheme(window);
-    if (contentProtection) window.setContentProtection(true);
+    if (contentProtection) window.setContentProtection?.(true);
     signal.addEventListener('abort', cancel, { once: true });
     window.once('closed', cancel);
     view.once('render-process-gone', cancel);

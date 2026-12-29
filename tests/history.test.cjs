@@ -20,6 +20,51 @@ test('hardware acceleration defaults to on and remembers an explicit opt-out acr
   assert.equal(app.snapshot().preferences.hardwareAcceleration, true);
 });
 
+test('launching into a new chat preserves previous messages, drafts and material profile without piling up empty chats', async () => {
+  const app = scenario();
+  const original = app.chat();
+  app.run("materialProfiles.push({ id: 'work', name: 'Work' })");
+  Object.assign(original, {
+    messages: [{ role: 'user', text: 'Previous question' }], draft: 'Unsent',
+    codexTarget: { id: 'previous-thread' }, materialProfileId: 'work',
+  });
+  await app.action('preferences', { startupView: 'new-chat' });
+  assert.equal(app.chat(), original);
+  const restart = async () => {
+    assert.equal(await app.run('flush()'), true);
+    await app.run('restoreHistory({})');
+    app.run("codex = undefined; restoreActiveSession({ newChat: preferences.startupView === 'new-chat' })");
+  };
+  await restart();
+  const fresh = app.chat();
+  assert.notEqual(fresh.id, original.id);
+  assert.equal(fresh.materialProfileId, 'work');
+  assert.equal(fresh.messages.length, 0);
+  assert.equal(fresh.draft, undefined);
+  assert.equal(fresh.codexTarget, undefined);
+  await restart();
+  assert.equal(app.run('sessions.length'), 2);
+  const previous = app.application.sessions.sessionById(original.id);
+  assert.equal(previous.messages[0].text, 'Previous question');
+  assert.equal(previous.draft, 'Unsent');
+  app.chat().draft = 'Draft only';
+  await restart();
+  assert.equal(app.run('sessions.length'), 3);
+  assert.equal(app.chat().draft, undefined);
+  assert.equal(app.run('sessions[1].draft'), 'Draft only');
+  await app.action('preferences', { startupView: 'last-chat' });
+  await app.action('preferences', { startupView: 'invalid' });
+  assert.equal(app.run('preferences.startupView'), 'last-chat');
+  app.chat().draft = 'Resume me';
+  await restart();
+  assert.equal(app.chat().draft, 'Resume me');
+  assert.equal(app.run('sessions.length'), 3);
+  app.run('activateSession(sessions[1])');
+  await restart();
+  assert.equal(app.chat().draft, 'Draft only');
+  assert.equal(app.run('preferences.startupView'), 'last-chat');
+});
+
 test('opening the UI fixture preserves the restored chat and reuses an unchanged preview', async () => {
   const messages = [{ role: 'user', text: 'My question' }];
   const h = scenario();

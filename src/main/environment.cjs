@@ -50,13 +50,14 @@ function createEnvironment() {
   const captureBinary = linux ? process.execPath : windows
     ? path.join(app.isPackaged ? process.resourcesPath : path.join(root, '.build', 'windows', `capture-${process.arch}`), `${CAPTURE_BINARY}.exe`)
     : path.join(app.isPackaged ? process.resourcesPath : path.join(root, '.build'), CAPTURE_BINARY);
+  const tinyAsrWorker = path.join(app.isPackaged ? process.resourcesPath : path.join(root, '.build'), windows ? 'tinyasr-worker.exe' : 'tinyasr-worker');
   const captureLaunch = linux ? {
     args: [path.join(root, 'src', 'speech', 'workers', 'capture-linux.cjs')],
     env: { ELECTRON_RUN_AS_NODE: '1' },
   } : {};
   const uiFixture = process.argv.includes('--ui-fixture');
   const launcherPath = windows && app.isPackaged ? windowsLauncher(process.execPath) : process.execPath;
-  return { runFile, panelSurface, snapLayouts: windowsBuild >= 22000, windows, macOS, linux, desktop, wayland, nativeWayland, applicationAudio, supportsBackdrop, appDataDir, importFrom, root, rendererDir, webPreferences, python, dataDir, launchFolder, launcherPath, captureBinary, captureLaunch, uiFixture };
+  return { runFile, panelSurface, snapLayouts: windowsBuild >= 22000, windows, macOS, linux, desktop, wayland, nativeWayland, applicationAudio, supportsBackdrop, appDataDir, importFrom, root, rendererDir, webPreferences, python, dataDir, launchFolder, launcherPath, captureBinary, captureLaunch, uiFixture, tinyAsrWorker };
 }
 
 module.exports = { createEnvironment };

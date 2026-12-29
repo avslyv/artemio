@@ -2,7 +2,7 @@ const { copyRecord, markEdit, hasEdit } = require('../prompts/overrides.cjs');
 const { historySeconds } = require('./screen-buffer.cjs');
 const { isTheme, isAccent, normalizeCustomThemes, themeNameTaken } = require('../shared/themes.js');
 const { randomUUID } = require('node:crypto');
-const { defaultPreferences, DIARIZATION_ENGINES, WINDOWS_BACKDROPS, mergeShortcuts, PROCESS_NAME_MODES, windowTitle } = require('./preferences.cjs');
+const { defaultPreferences, readStartupView, DIARIZATION_ENGINES, WINDOWS_BACKDROPS, mergeShortcuts, PROCESS_NAME_MODES, windowTitle } = require('./preferences.cjs');
 const { isDirectProvider } = require('../providers/catalog.cjs');
 const { linkedChatProvider } = require('../providers/chat-routing.cjs');
 const { hasLocale, modeName } = require('../shared/i18n.js');
@@ -18,6 +18,7 @@ const { buildInstructions } = require('../conversation/prompts.cjs');
 const WIDGET_FLAGS = ['alwaysOnTop', 'interactiveButtons', 'autoReply', 'speechCompletion', 'speechCompletionRepair', 'speechCompletionQuestion', 'autoSuggestions', 'speakFirstTwo', 'micQuestions', 'questionContext', 'ignoreLogistics', 'systemContext', 'knowledgeSearch', 'knowledgeAgent', 'multiScreenshot'];
 const SETTINGS_FLAGS = [
   'autoUpdates', 'hardwareAcceleration', 'previewRequests', 'screenUse', 'transcribeMode', 'smart', 'autoNotes', 'contentProtection', 'noFocusWhenPrivate', 'showRequestDetails',
+  'startInStealthMode', 'startInMiniMode',
 ];
 
 function copyFlags(target, input, allowed) {
@@ -244,6 +245,7 @@ function createSettings(environment, parts) {
       if (shortcuts) await parts.shortcuts.saveShortcuts(shortcuts);
       const next = copyRecord(settingsState.preferences);
       copyFlags(next, payload, SETTINGS_FLAGS);
+      next.startupView = readStartupView(payload) ?? next.startupView;
       if (PROCESS_NAME_MODES.includes(payload.processNameMode)) next.processNameMode = payload.processNameMode;
       if (typeof payload.customWindowTitle === 'string') next.customWindowTitle = windowTitle(payload.customWindowTitle);
       for (const key of ['echoSuppression', 'diarization', 'diarizationEngine', 'refineSpeakers']) {

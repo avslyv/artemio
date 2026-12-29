@@ -208,7 +208,10 @@ function createProviders(environment, parts) {
           const previousAlias=providersState.selectedProvider==='claude' && ['fable','opus','sonnet','haiku'].includes(providersState.selectedModel);
           const equivalent=previousAlias && providersState.models.find(m=>m.model.startsWith(`claude-${providersState.selectedModel}-`));
           const manualModel = isDirectProvider(provider) && apiConnections.settings(provider).manualModel;
-          providersState.selectedModel=equivalent?.model || manualModel || providersState.models.find(m=>m.isDefault)?.model || providersState.models[0]?.model;
+          // Gemini rotation chain starts with the cheapest high-quota model.
+          // Gemini /models ids carry a `models/` prefix; match on the suffix.
+          const geminiDefault = provider === 'gemini' && providersState.models.find(m => m.model === 'gemini-3.5-flash-lite' || m.model.endsWith('/gemini-3.5-flash-lite'))?.model;
+          providersState.selectedModel=equivalent?.model || manualModel || geminiDefault || providersState.models.find(m=>m.isDefault)?.model || providersState.models[0]?.model;
         }
         const model = providersState.models.find(m => m.model === providersState.selectedModel);
         providersState.selectedServiceTier=normalizeServiceTier(model,providersState.selectedServiceTier);
@@ -218,7 +221,11 @@ function createProviders(environment, parts) {
         }
         providersState.connected = true;providersState.connectionAuth=result.auth || '';providersState.account=result.account;presentationState.status = null; parts.persistence.save();
       } catch (e) { providersState.accountSignInRequired = e.code === 'PROVIDER_SIGN_IN_REQUIRED'; presentationState.status = null;
-        parts.presentation.report(e, textMessage('Could not connect to {provider}. Check the connection settings and try again.', { provider: providerLabel(provider) }));
+        if (e.serverMessage) {
+          parts.presentation.report(new UiError('Could not connect to {provider}. Server: {detail}', { provider: providerLabel(provider), detail: e.serverMessage }));
+        } else {
+          parts.presentation.report(e, textMessage('Could not connect to {provider}. Check the connection settings and try again.', { provider: providerLabel(provider) }));
+        }
       }
       finally { providersState.connecting = null; parts.presentation.update(); }
     })();

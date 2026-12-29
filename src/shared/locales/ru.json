@@ -543,6 +543,15 @@
     "Try selecting a screen again. If the picker does not appear, check your Linux screen-sharing settings.": "Попробуйте выбрать экран ещё раз. Если окно выбора не появляется, проверьте настройки демонстрации экрана в Linux.",
     "Unlock your Windows session and check again.": "Разблокируйте сеанс Windows и повторите проверку.",
     "Check your Linux screen-sharing settings and try again.": "Проверьте настройки демонстрации экрана в Linux и повторите проверку.",
+    "On startup": "При запуске",
+    "Always start in stealth mode": "Всегда запускать в стелс-режиме",
+    "Stealth mode turns on content protection and keeps focus in other apps. When off, Artёmio restores your privacy settings from the last session.": "В стелс-режиме Artёmio включает защиту содержимого и не перехватывает фокус. Если переключатель выключен, восстановятся настройки конфиденциальности на момент выхода.",
+    "Always open in mini mode": "Всегда открывать в мини-режиме",
+    "When off, the widget reopens only if it was visible when you quit.": "Если выключено, Artёmio восстановит последний режим окна.",
+    "What to open": "Что открывать",
+    "Dashboard": "Панель управления",
+    "Last chat": "Последний чат",
+    "In mini mode, choosing Dashboard opens your last chat in the widget.": "Если выбрана «Панель управления», в мини-режиме откроется последний чат.",
     "Content protection": "Защита содержимого",
     "With protection off, the window can appear in screenshots and screen sharing.": "Защита выключена. Окно может быть видно на снимках и при демонстрации экрана.",
     "Allowed": "Разрешено",
@@ -2088,6 +2097,9 @@
     "Could not read the local webhook settings.": "Не удалось прочитать локальные настройки вебхуков.",
     "Webhook text exceeds 100,000 characters.": "Текст для вебхука превышает 100 000 знаков.",
     "Could not confirm webhook delivery. Check n8n before retrying.": "Нет подтверждения доставки вебхука. Перед повторной отправкой проверьте выполнение в n8n.",
-    "URLs are stored as plain text. Enter the token without “Bearer”. Leave it blank to keep the saved token for this URL.": "Адрес хранится в открытом виде. Введите токен без слова Bearer. Чтобы сохранить прежний токен для этого адреса, оставьте поле пустым."
+    "URLs are stored as plain text. Enter the token without “Bearer”. Leave it blank to keep the saved token for this URL.": "Адрес хранится в открытом виде. Введите токен без слова Bearer. Чтобы сохранить прежний токен для этого адреса, оставьте поле пустым.",
+    "The API is not available from this network location. Connect a VPN in a supported country and reconnect.": "API недоступен из вашего текущего местоположения. Подключите VPN в поддерживаемой стране и переподключитесь.",
+    "The API returned HTTP {code}. Server: {detail}": "API вернул HTTP {code}. Сервер: {detail}",
+    "Could not connect to {provider}. Server: {detail}": "Не удалось подключиться к {provider}. Сервер: {detail}"
   }
 }

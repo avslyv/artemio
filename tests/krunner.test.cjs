@@ -19,7 +19,8 @@ test('KRunner searches saved chats only by opt-in and returns no content or stab
   chat.title = 'Monday';
   chat.notes = 'Этот проект важен';
   assert.deepEqual(await runner.match(query), []);
-  app.run('preferences.krunnerSearch = true');
+  // KRunner search is an explicit opt-in that requires privacy mode to be off.
+  app.run('preferences.krunnerSearch = true; preferences.contentProtection = false');
   for (const bad of ['проект', 'artemio', 'artemio x', null]) assert.deepEqual(await runner.match(bad), []);
   const hits = await runner.match(query);
   assert.equal(hits.length, 1);
@@ -48,6 +49,7 @@ test('KRunner suppresses late replies after privacy changes and does not switch 
   app.run('preferences.krunnerSearch = true');
   const original = app.chat();
   original.title = 'Search me';
+  app.run('preferences.contentProtection = false');
   const pending = runner.match('artemio search');
   app.run('preferences.contentProtection = true');
   assert.deepEqual(await pending, []);

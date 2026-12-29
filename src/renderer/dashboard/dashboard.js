@@ -623,6 +623,10 @@ function renderSettings(s, busy) {
     control.checked = Boolean(p[field]);
     control.disabled = audio ? audioLocked || !!s.pendingAudio : busy;
   }
+  for (const option of startupViews) {
+    option.checked = option.value === p.startupView;
+    option.disabled = busy;
+  }
   $('echo-suppression').parentElement.hidden = $('echo-suppression-help').hidden = !!browser;
   $('diarization').parentElement.hidden = $('diarization-help').hidden = !!browser;
   $('diarization-options').hidden = !!browser || !p.diarization;
@@ -681,6 +685,9 @@ function renderSettings(s, busy) {
   $('language').disabled = busy;
   const speechEngine = browser ? 'gigaam' : p.speechToText || 'gigaam';
   const speechLocked = audioLocked || !!s.pendingAudio;
+  // The tinyASR worker is built for macOS and Windows only.
+  const tinyAsrOption = $('speech-to-text').querySelector('option[value="tinyasr"]');
+  if (tinyAsrOption) tinyAsrOption.hidden = !!s.linux;
   $('speech-to-text').value = speechEngine;
   $('speech-to-text').disabled = speechLocked || !!browser;
   $('whisper-language-row').hidden = speechEngine !== 'whisper';
@@ -689,6 +696,7 @@ function renderSettings(s, busy) {
     codex: 'Sends each speech segment to OpenAI through your Codex account. This undocumented service may stop working. If a request fails, Artёmio uses local Parakeet until you end this Listen session.',
     whisper: 'Choose the main language of the recording or Auto for mixed languages. Whisper runs on this device after its first download.',
     parakeet: 'Artёmio downloads Parakeet when it opens if the model is missing. Speech recognition runs on this device.',
+    tinyasr: 'tinyASR recognizes English, Russian and Ukrainian on this device after a 39 MB download. The language is detected per segment.',
     gigaam: 'GigaAM recognizes Russian and English on this device after a 242 MB download.',
   }[speechEngine]);
   const privacy = s.privacyStatus;
@@ -837,6 +845,8 @@ const preferenceSwitches = [
   bindSwitch('screen-use', 'screenUse'),
   bindSwitch('smart', 'smart'),
   bindSwitch('auto-notes', 'autoNotes'),
+  bindSwitch('start-in-stealth-mode', 'startInStealthMode'),
+  bindSwitch('start-in-mini-mode', 'startInMiniMode'),
   bindSwitch('content-protection', 'contentProtection'),
   bindSwitch('no-focus', 'noFocusWhenPrivate'),
   bindSwitch('preview-requests', 'previewRequests'),
@@ -846,6 +856,11 @@ const preferenceSwitches = [
   bindSwitch('diarization', 'diarization', true),
   bindSwitch('refine-speakers', 'refineSpeakers', true),
 ];
+
+const startupViews = document.querySelectorAll('#startup-view input');
+for (const option of startupViews) {
+  option.onchange = () => act('preferences', { startupView: option.value });
+}
 
 function renderShortcuts(shortcuts) {
   const fields = $('shortcut-fields');

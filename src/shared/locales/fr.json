@@ -535,6 +535,15 @@
     "Try selecting a screen again. If the picker does not appear, check your Linux screen-sharing settings.": "Essayez à nouveau de sélectionner un écran. Si le sélecteur ne s’affiche pas, vérifiez les paramètres de partage d’écran de Linux.",
     "Unlock your Windows session and check again.": "Déverrouillez votre session Windows et relancez la vérification.",
     "Check your Linux screen-sharing settings and try again.": "Vérifiez les paramètres de partage d’écran de Linux et réessayez.",
+    "On startup": "Au démarrage",
+    "Always start in stealth mode": "Toujours démarrer en mode furtif",
+    "Stealth mode turns on content protection and keeps focus in other apps. When off, Artёmio restores your privacy settings from the last session.": "Le mode furtif active la protection du contenu et laisse le focus aux autres applications. Si cette option est désactivée, Artёmio rétablit les paramètres de confidentialité de la dernière session.",
+    "Always open in mini mode": "Toujours ouvrir en mode mini",
+    "When off, the widget reopens only if it was visible when you quit.": "Si cette option est désactivée, le widget ne se rouvre que s’il était visible à la fermeture de l’application.",
+    "What to open": "Écran à ouvrir",
+    "Dashboard": "Tableau de bord",
+    "Last chat": "Dernière discussion",
+    "In mini mode, choosing Dashboard opens your last chat in the widget.": "Si vous choisissez « Tableau de bord », le widget ouvre la dernière discussion en mode mini.",
     "Content protection": "Protection du contenu",
     "With protection off, the window can appear in screenshots and screen sharing.": "Si la protection est désactivée, la fenêtre peut apparaître dans les captures et les partages d’écran.",
     "Allowed": "Autorisé",
@@ -2080,6 +2089,9 @@
     "Could not read the local webhook settings.": "Impossible de lire les paramètres locaux des webhooks.",
     "Webhook text exceeds 100,000 characters.": "Le texte du webhook dépasse 100 000 caractères.",
     "Could not confirm webhook delivery. Check n8n before retrying.": "Envoi du webhook non confirmé. Vérifiez n8n avant de réessayer.",
-    "URLs are stored as plain text. Enter the token without “Bearer”. Leave it blank to keep the saved token for this URL.": "Les URL sont enregistrées en clair. Saisissez le jeton sans « Bearer ». Laissez le champ vide pour conserver le jeton associé à cette URL."
+    "URLs are stored as plain text. Enter the token without “Bearer”. Leave it blank to keep the saved token for this URL.": "Les URL sont enregistrées en clair. Saisissez le jeton sans « Bearer ». Laissez le champ vide pour conserver le jeton associé à cette URL.",
+    "The API is not available from this network location. Connect a VPN in a supported country and reconnect.": "L'API n'est pas disponible depuis l'emplacement de ce réseau. Connectez-vous à un VPN dans un pays pris en charge, puis reconnectez-vous.",
+    "The API returned HTTP {code}. Server: {detail}": "L'API a renvoyé HTTP {code}. Serveur : {detail}",
+    "Could not connect to {provider}. Server: {detail}": "Impossible de se connecter à {provider}. Serveur : {detail}"
   }
 }

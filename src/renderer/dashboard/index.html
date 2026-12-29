@@ -578,6 +578,22 @@
         </div>
       </div>
       <div class="card">
+        <h2 data-i18n>On startup</h2>
+        <label class="row"><span data-i18n>Always start in stealth mode</span><input type="checkbox" role="switch" id="start-in-stealth-mode" aria-describedby="startup-stealth-help"></label>
+        <p id="startup-stealth-help" class="hint" data-i18n>Stealth mode turns on content protection and keeps focus in other apps. When off, Artёmio restores your privacy settings from the last session.</p>
+        <label class="row"><span data-i18n>Always open in mini mode</span><input type="checkbox" role="switch" id="start-in-mini-mode" aria-describedby="startup-mini-help"></label>
+        <p id="startup-mini-help" class="hint" data-i18n>When off, the widget reopens only if it was visible when you quit.</p>
+        <fieldset id="startup-view" aria-describedby="startup-view-help">
+          <legend data-i18n>What to open</legend>
+          <div class="startup-options">
+            <label class="row"><input type="radio" name="startup-view" value="dashboard"><span data-i18n>Dashboard</span></label>
+            <label class="row"><input type="radio" name="startup-view" value="last-chat"><span data-i18n>Last chat</span></label>
+            <label class="row"><input type="radio" name="startup-view" value="new-chat"><span data-i18n>New chat</span></label>
+          </div>
+        </fieldset>
+        <p id="startup-view-help" class="hint" data-i18n>In mini mode, choosing Dashboard opens your last chat in the widget.</p>
+      </div>
+      <div class="card">
         <h2 data-i18n>Privacy</h2>
         <label class="row"><span data-i18n>Content protection</span><input type="checkbox" id="content-protection"></label>
         <p id="protection-warning" class="hint warning" data-i18n>With protection off, the window can appear in screenshots and screen sharing.</p>
@@ -604,7 +620,7 @@
         <label class="row">
           <span data-i18n>Speech to text</span>
           <select id="speech-to-text" aria-describedby="speech-to-text-help">
-            <option value="gigaam">GigaAM v4</option><option value="whisper">Whisper large-v3-turbo</option><option value="parakeet">Parakeet TDT v3</option><option value="codex" data-i18n>Codex dictation (online, experimental)</option>
+            <option value="gigaam">GigaAM v4</option><option value="whisper">Whisper large-v3-turbo</option><option value="parakeet">Parakeet TDT v3</option><option value="tinyasr">tinyASR en-ru-uk</option><option value="codex" data-i18n>Codex dictation (online, experimental)</option>
           </select>
         </label>
         <output for="speech-to-text" id="speech-to-text-help" aria-atomic="true" class="hint"></output>

@@ -24,6 +24,9 @@ test('packaging excludes only optional Claude executables and preserves the SDK'
 test('each target carries component, icon and runtime notices separately from project metadata', async t => {
   const base = await fs.mkdtemp(join(tmpdir(), 'artemio-notices-'));
   t.after(() => fs.rm(base, { recursive: true, force: true }));
+  const tinyAsrFile = 'third-party/tinyasr/src/lib.rs';
+  t.mock.method(require('../scripts/tinyasr-source.cjs'), 'prepareTinyAsrSource',
+    async () => new Map([[tinyAsrFile, Buffer.from('tinyasr fixture')]]));
   for (const platform of ['darwin', 'linux', 'win32']) {
     const root = join(__dirname, '..');
     const stage = join(base, platform);
@@ -37,6 +40,7 @@ test('each target carries component, icon and runtime notices separately from pr
     await fs.cp(join(root, icons), join(buildPath, icons));
     await copyNotices({ buildPath, platform });
     const archive = new AdmZip(join(buildPath, SOURCE_ARCHIVE));
+    assert.equal(archive.readFile(tinyAsrFile)?.toString(), platform === 'linux' ? undefined : 'tinyasr fixture');
     for (const fixture of ['src/cli/index.cjs', 'tests/fixtures/capture.cjs', 'tests/fixtures/asr.cjs']) {
       assert.equal(archive.getEntry(fixture).header.fileAttr, 0o755, fixture);
     }
@@ -49,6 +53,9 @@ test('each target carries component, icon and runtime notices separately from pr
       'assets/artemio.png', 'assets/artemio.icns', 'assets/artemio.ico',
       'scripts/build.cjs', 'scripts/build-linux.cjs', 'scripts/build-windows.cjs', 'scripts/package-source.cjs',
       'scripts/package-runtime.cjs', 'scripts/bundle-python.py', 'scripts/compile-window-focus.cjs',
+      'scripts/compile-tinyasr.cjs', 'scripts/tinyasr-source.cjs', 'native/tinyasr/source.json',
+      'native/tinyasr/Cargo.lock', 'native/tinyasr/Cargo.toml', 'native/tinyasr/src/main.rs',
+      'licenses/common/tinyasr-LICENSE.txt', 'licenses/common/tinyasr-LICENSE-EXCEPTION.md',
       'src/speech/echo-search.wasm', 'native/echo-search.c',
       'native/macos/DesktopIntents.swift', 'native/macos/DesktopMain.cc', 'scripts/compile-intents.cjs',
       'src/main/windows/linux-desktop.py', 'src/renderer/detached/preload.cjs',

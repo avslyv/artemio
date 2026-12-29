@@ -82,8 +82,9 @@ function loadMain(name, electron, argv = []) {
 }
 
 test('startup, second launches and App Intents navigate through the dashboard after it loads', async () => {
-  for (const source of ['argv', 'second', 'intent']) {
+  for (const source of ['argv', 'second', 'intent', 'normal', 'resume', 'dashboard', 'recovery', 'onboarding']) {
     const opened = [];
+    const launchChoices = [];
     const ready = Promise.withResolvers();
     const app = Object.assign(new EventEmitter(), {
       requestSingleInstanceLock: () => true, whenReady: () => ready.promise, isPackaged: true,
@@ -96,16 +97,18 @@ test('startup, second launches and App Intents navigate through the dashboard af
         return 1;
       },
     };
-    const { createLifecycle } = loadMain('lifecycle', { app, systemPreferences }, ['artemio', '--artemio-page=history']);
+    const argv = source === 'argv' ? ['artemio', '--artemio-page=history'] : ['artemio'];
+    const { createLifecycle } = loadMain('lifecycle', { app, systemPreferences }, argv);
+    const startupView = { resume: 'last-chat', dashboard: 'dashboard' }[source] || 'new-chat';
     const parts = {
-      lifecycle: { state: {} }, settings: { state: { preferences: { speechToText: 'codex' } } },
+      lifecycle: { state: {} }, settings: { state: { preferences: { speechToText: 'codex', startupView } } },
       ipc: { registerHandlers() {} }, persistence: { restoreHistory() {}, save() {} },
-      recovery: { startRecovery() { return false; }, async resumeMedia() {} },
+      recovery: { hasPendingRecovery() { return source === 'recovery'; }, startRecovery() { return false; }, async resumeMedia() {} },
       presentation: { report: assert.fail },
       webhooks: { load() {} }, mcp: { load() {} }, sync: { loadSync() {}, startSync() {} },
       providers: { loadApiSettings() {}, initializeProvider() {}, connect() {} },
-      recording: { state: {}, preparePermissionOnboarding() {}, initializeAudio() {}, bindRecordingEvents() {}, recoverPendingAudio() {} },
-      sessions: { restoreActiveSession() {}, historyMeaning: { start() {} } }, materials: { loadMaterials() {} }, answers: { bindProviderEvents() {} },
+      recording: { state: { permissionsOnboarding: source === 'onboarding' }, preparePermissionOnboarding() {}, initializeAudio() {}, bindRecordingEvents() {}, recoverPendingAudio() {} },
+      sessions: { restoreActiveSession({ newChat }) { launchChoices.push(newChat); }, historyMeaning: { start() {} } }, materials: { loadMaterials() {} }, answers: { bindProviderEvents() {} },
       windows: {
         initializeTheme() {}, initializeWindows() {},
         openInitialWindow(page) { opened.push(page); }, openDashboard(page) { opened.push(page); },
@@ -125,7 +128,9 @@ test('startup, second launches and App Intents navigate through the dashboard af
     app.emit('second-instance', {}, ['artemio', '--artemio-restarted']);
     app.emit('second-instance', {}, ['artemio', '--artemio-page=modes']);
     app.emit('second-instance', {}, ['artemio', '--artemio-page=listen']);
-    assert.deepEqual(opened, [source === 'argv' ? 'history' : 'settings', 'modes', undefined]);
+    const initial = { argv: 'history', second: 'settings', intent: 'settings' }[source];
+    assert.deepEqual(opened, [initial, 'modes', undefined]);
+    assert.deepEqual(launchChoices, [source === 'normal'], source);
     if (intent) {
       opened.length = 0;
       for (const page of [...pages, '../settings', 'quit', undefined, null, ['history']]) intent(page);

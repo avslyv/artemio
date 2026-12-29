@@ -41,7 +41,7 @@ async function copyNotices({ buildPath, platform }) {
     const included = await readFile(join(buildPath, target));
     if (!expected.equals(included)) throw new Error('Packaged notice differs from source: ' + target);
   }
-  packageSource(buildPath);
+  await packageSource(buildPath, { includeTinyAsr: platform !== 'linux' });
 }
 
 module.exports = { bundledClaude, copyNotices };

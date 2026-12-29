@@ -123,6 +123,39 @@ test('dashboard help only suggests the macOS menu-bar icon while it is available
   assert.match(hint.textContent, /menu-bar icon/);
 });
 
+test('the startup switches change only the selected launch setting', async () => {
+  const d = dashboard();
+  const s = d.fixture();
+  const $ = id => d.document.getElementById(id);
+  Object.assign(s.preferences, { startInStealthMode: false, startInMiniMode: true, contentProtection: true });
+  d.render(s);
+  for (const [id, field, checked] of [
+    ['start-in-stealth-mode', 'startInStealthMode', false], ['start-in-mini-mode', 'startInMiniMode', true],
+  ]) {
+    assert.equal($(id).checked, checked);
+    $(id).checked = !checked;
+    await $(id).onchange();
+    assert.deepEqual(last(d), { name: 'preferences', value: { [field]: !checked } });
+  }
+  assert.equal($('content-protection').checked, true);
+});
+
+test('the startup selector shows one destination and only changes that preference', async () => {
+  const d = dashboard();
+  const s = d.fixture();
+  const options = Array.from(d.document.querySelectorAll('#startup-view input'));
+  assert.deepEqual(options.map(option => option.value), ['dashboard', 'last-chat', 'new-chat']);
+  for (const option of options) {
+    s.preferences.startupView = option.value;
+    d.render(s);
+    assert.deepEqual(options.filter(input => input.checked).map(input => input.value), [option.value]);
+    await option.onchange();
+    assert.deepEqual(last(d), { name: 'preferences', value: { startupView: option.value } });
+  }
+  d.render({ ...s, busy: true });
+  assert.ok(options.every(option => option.disabled));
+});
+
 test('Privacy distinguishes saved naming preferences from the running process and preserves edits during updates', async () => {
   const d = dashboard();
   const s = d.fixture();
@@ -583,6 +616,7 @@ test('Quick Look controls follow the original file availability, platform and pr
     { id: 'e', name: 'Local copy', linked: true, unavailable: true, chars: 12 },
     { id: 'f', name: 'Imported copy', chars: 58 },
   ];
+  state.preferences.contentProtection = false;
   render();
   const previews = () => view.document.querySelectorAll('.preview-file');
   assert.equal(previews().length, 2);
@@ -1439,7 +1473,7 @@ test('The speech engine picker explains data handling and persists the selection
     render();
     expectLanguageRow(speechToText === 'whisper');
   }
-  assert.deepEqual(Array.from(engine.options, option => option.value), ['gigaam', 'whisper', 'parakeet', 'codex']);
+  assert.deepEqual(Array.from(engine.options, option => option.value), ['gigaam', 'whisper', 'parakeet', 'tinyasr', 'codex']);
   assert.deepEqual([prefs.speechToText, prefs.whisperLanguage], ['gigaam', 'auto']);
   expectLanguageRow(false);
   assert.match(help.textContent, /GigaAM recognizes Russian and English/);

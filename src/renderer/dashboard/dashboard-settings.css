@@ -184,6 +184,60 @@ main:has(> #page-settings:not([hidden])):not(:has(.settings-navigation:focus-wit
 #page-settings .row:has(> input[role=switch]) { min-height: 30px; }
 #page-settings .row:has(> input[role=switch]:enabled):hover > span { color: var(--accent); }
 #page-settings .row:has(> input[role=switch]) + .hint { margin-top: -4px; }
+#startup-view {
+  margin: 14px 0 0;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+#startup-view legend {
+  padding: 0;
+  margin-bottom: 7px;
+  font-weight: 500;
+}
+.startup-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  background: var(--sidebar-bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+.startup-options label {
+  position: relative;
+  margin: 0;
+  align-items: stretch;
+}
+.startup-options input[type=radio] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.startup-options span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 7px 5px;
+  text-align: center;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.startup-options input:enabled:hover:not(:checked) + span { background: var(--selection); }
+.startup-options input:checked + span {
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.startup-options input:is(:focus-visible, [data-found]) + span { outline: 2px solid var(--focus); }
+.startup-options input:disabled + span { opacity: .58; }
+@media (forced-colors: active) {
+  .startup-options input:checked + span { border: 2px solid Highlight; }
+}
 #protection-warning:not([hidden]) {
   padding: 8px 10px;
   border-radius: 8px;

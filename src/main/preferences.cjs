@@ -46,6 +46,15 @@ const DEFAULT_SHORTCUTS = shortcutDefaults(macOS);
 const DEFAULT_THEME = 'dark';
 const WINDOWS_BACKDROPS = ['none', 'mica', 'tabbed', 'acrylic'];
 const PROCESS_NAME_MODES = ['default', 'custom', 'random'];
+const STARTUP_VIEWS = ['dashboard', 'last-chat', 'new-chat'];
+
+function readStartupView(input) {
+  if (STARTUP_VIEWS.includes(input?.startupView)) return input.startupView;
+  // Older profiles only distinguished the dashboard from a new chat.
+  if (input?.startupView === undefined && typeof input?.startNewChatOnLaunch === 'boolean') {
+    return input.startNewChatOnLaunch ? 'new-chat' : 'dashboard';
+  }
+}
 
 function windowTitle(value) {
   if (typeof value !== 'string') return '';
@@ -56,6 +65,7 @@ function defaultPreferences() {
   return {
     autoUpdates: true, previewRequests: false, conversationVersion: 2, speechToText: 'gigaam', whisperLanguage: 'auto', microphoneBrowser: '', screenUse: false, transcribeMode: false, smart: false,
     language: 'Auto', uiLocale: 'en', theme: DEFAULT_THEME, customThemes: [], accentColor: '', kdeBlur: false, autoNotes: false, autoNotesVersion: 1, contentProtection: false, noFocusWhenPrivate: false,
+    startInStealthMode: false, startInMiniMode: false, startupView: 'dashboard',
     windowsBackdrop: 'none', processNameMode: 'default', customWindowTitle: '',
     workspaces: [], savedRegions: [], krunnerSearch: false,
     permissionsOnboardingComplete: false, replyPace: 'off', liveVoice: '', speechCompletion: false, speechCompletionRepair: true, speechCompletionQuestion: false,
@@ -118,6 +128,13 @@ function restorePreferences(saved = {}, systemLocale = 'en') {
     shortcuts: mergeShortcuts(saved?.shortcuts, saved?.shortcutDefaultsVersion !== SHORTCUT_DEFAULTS_VERSION),
   };
   delete preferences.knowledgeBase;
+  delete preferences.stealthVersion;
+  preferences.contentProtection = saved?.contentProtection === true;
+  preferences.noFocusWhenPrivate = saved?.noFocusWhenPrivate === true;
+  preferences.startInStealthMode = saved?.startInStealthMode === true;
+  preferences.startupView = readStartupView(saved) ?? defaults.startupView;
+  delete preferences.startNewChatOnLaunch;
+  preferences.startInMiniMode = saved?.startInMiniMode === true;
   preferences.workspaces = savedWorkspaces(saved?.workspaces);
   preferences.krunnerSearch = saved?.krunnerSearch === true;
   preferences.screenHistorySeconds = historySeconds(saved?.screenHistorySeconds);
@@ -173,4 +190,4 @@ function restorePreferences(saved = {}, systemLocale = 'en') {
   return preferences;
 }
 
-module.exports = { defaultPreferences, restorePreferences, DEFAULT_SHORTCUTS, THEMES, WINDOWS_BACKDROPS, DIARIZATION_ENGINES, shortcutKey, mergeShortcuts, PROCESS_NAME_MODES, windowTitle };
+module.exports = { defaultPreferences, restorePreferences, readStartupView, DEFAULT_SHORTCUTS, THEMES, WINDOWS_BACKDROPS, DIARIZATION_ENGINES, shortcutKey, mergeShortcuts, PROCESS_NAME_MODES, windowTitle };

@@ -18,6 +18,12 @@ function createRecovery({ dataDir, uiFixture }, parts) {
     armed = mode;
   }
 
+  // Choose the startup chat before windows are ready. A clean exit removes
+  // the marker even if the last database write failed.
+  function hasPendingRecovery() {
+    return !!persistence.previousRun && fs.existsSync(marker);
+  }
+
   function startRecovery() {
     if (uiFixture || finished || key || persistence.readOnly) return false;
     const previous = persistence.previousRun;
@@ -155,7 +161,7 @@ function createRecovery({ dataDir, uiFixture }, parts) {
     catch (error) { parts.presentation.report(error, 'Could not write changes to disk. Try again.'); }
   }
 
-  return { startRecovery, captureRecovery, finishRecovery, resumeMedia, cancelResume, cancelLiveResume, rendererGone, rendererReady };
+  return { hasPendingRecovery, startRecovery, captureRecovery, finishRecovery, resumeMedia, cancelResume, cancelLiveResume, rendererGone, rendererReady };
 }
 
 module.exports = { createRecovery };

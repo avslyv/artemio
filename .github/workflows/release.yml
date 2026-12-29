@@ -118,6 +118,14 @@ jobs:
           node-version: 22
       - run: npm ci
 
+      - name: Set up Rust for the tinyASR worker
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.89.0'
+      - name: Add Windows cross targets for the tinyASR worker
+        if: runner.os == 'Windows'
+        shell: bash
+        run: rustup target add x86_64-pc-windows-msvc aarch64-pc-windows-msvc
       - name: Set up standalone Python tooling
         if: runner.os == 'macOS'
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -192,7 +200,7 @@ jobs:
       - name: Package current source when reusing the macOS app
         if: matrix.packageSource
         shell: bash
-        run: node -e 'require("./scripts/package-source.cjs").packageSource("dist")'
+        run: node scripts/package-source.cjs dist
 
       - name: Save only the release files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

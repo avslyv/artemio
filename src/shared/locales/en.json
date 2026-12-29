@@ -527,6 +527,15 @@
     "Try selecting a screen again. If the picker does not appear, check your Linux screen-sharing settings.": "Try selecting a screen again. If the picker does not appear, check your Linux screen-sharing settings.",
     "Unlock your Windows session and check again.": "Unlock your Windows session and check again.",
     "Check your Linux screen-sharing settings and try again.": "Check your Linux screen-sharing settings and try again.",
+    "On startup": "On startup",
+    "Always start in stealth mode": "Always start in stealth mode",
+    "Stealth mode turns on content protection and keeps focus in other apps. When off, Artёmio restores your privacy settings from the last session.": "Stealth mode turns on content protection and keeps focus in other apps. When off, Artёmio restores your privacy settings from the last session.",
+    "Always open in mini mode": "Always open in mini mode",
+    "When off, the widget reopens only if it was visible when you quit.": "When off, the widget reopens only if it was visible when you quit.",
+    "What to open": "What to open",
+    "Dashboard": "Dashboard",
+    "Last chat": "Last chat",
+    "In mini mode, choosing Dashboard opens your last chat in the widget.": "In mini mode, choosing Dashboard opens your last chat in the widget.",
     "Content protection": "Content protection",
     "With protection off, the window can appear in screenshots and screen sharing.": "With protection off, the window can appear in screenshots and screen sharing.",
     "Allowed": "Allowed",
@@ -2072,6 +2081,9 @@
     "Could not read the local webhook settings.": "Could not read the local webhook settings.",
     "Webhook text exceeds 100,000 characters.": "Webhook text exceeds 100,000 characters.",
     "Could not confirm webhook delivery. Check n8n before retrying.": "Could not confirm webhook delivery. Check n8n before retrying.",
-    "URLs are stored as plain text. Enter the token without “Bearer”. Leave it blank to keep the saved token for this URL.": "URLs are stored as plain text. Enter the token without “Bearer”. Leave it blank to keep the saved token for this URL."
+    "URLs are stored as plain text. Enter the token without “Bearer”. Leave it blank to keep the saved token for this URL.": "URLs are stored as plain text. Enter the token without “Bearer”. Leave it blank to keep the saved token for this URL.",
+    "The API is not available from this network location. Connect a VPN in a supported country and reconnect.": "The API is not available from this network location. Connect a VPN in a supported country and reconnect.",
+    "The API returned HTTP {code}. Server: {detail}": "The API returned HTTP {code}. Server: {detail}",
+    "Could not connect to {provider}. Server: {detail}": "Could not connect to {provider}. Server: {detail}"
   }
 }

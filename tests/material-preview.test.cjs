@@ -24,6 +24,8 @@ async function fixture(t, platform = 'darwin') {
     closeFilePreview() { calls.push('close'); }
   }
   const app = scenario({ platform, BrowserWindow: Dashboard, dataDir: path.join(root, 'data'), fileSystem: fs });
+  // Quick Look is a non-stealth affordance; privacy tests re-enable it explicitly.
+  app.run('preferences.contentProtection = false');
   const dashboard = app.run('dashboard = createDashboard()');
   app.electron.dialog.showOpenDialog = async (_, { properties }) => ({ filePaths: [properties.includes('openDirectory') ? folder : file] });
   await app.action('add-context-files', 'global');

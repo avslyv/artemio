@@ -70,3 +70,6 @@ screenshots/
 !/docs/media/system-design.mp4
 !/docs/media/interview.mp4
 !/docs/media/interview-en.mp4
+
+# tinyasr worker build artifacts
+native/tinyasr/target/

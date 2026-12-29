@@ -63,7 +63,9 @@ function createLifecycle(environment, parts) {
     parts.recording.preparePermissionOnboarding();
     await parts.materials.loadMaterials();
     parts.windows.initializeTheme();
-    parts.providers.initializeProvider(parts.sessions.restoreActiveSession());
+    const newChat = settingsState.preferences.startupView === 'new-chat' && !uiFixture && !initialPage &&
+      !parts.recording.state.permissionsOnboarding && !parts.recovery.hasPendingRecovery();
+    parts.providers.initializeProvider(parts.sessions.restoreActiveSession({ newChat }));
     parts.recording.initializeAudio();
     bindEvents();
     await parts.windows.initializeWindows();

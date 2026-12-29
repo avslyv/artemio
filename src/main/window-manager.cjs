@@ -62,13 +62,16 @@ function createWindows(environment, parts) {
   }
 
   function openInitialWindow(page) {
-    const saved = settingsState.preferences.widgetPlacement;
-    const placed = parts.panelLayout.restoreWidgetPosition(saved);
-    if (!placed || saved.open !== true || page || recordingState.permissionsOnboarding) {
-      return openDashboard(page);
+    const { widgetPlacement, startInMiniMode, startupView, contentProtection, noFocusWhenPrivate } = settingsState.preferences;
+    const placed = parts.panelLayout.restoreWidgetPosition(widgetPlacement);
+    if (page || recordingState.permissionsOnboarding) return openDashboard(page);
+    if (startInMiniMode || (placed && widgetPlacement.open === true)) {
+      parts.panelLayout.setMini(true);
+      return showWindow({ focus: false });
     }
-    parts.panelLayout.setMini(true);
-    showWindow({ focus: false });
+    const focus = !(contentProtection && noFocusWhenPrivate);
+    if (startupView === 'last-chat' || startupView === 'new-chat') return showWindow({ focus });
+    return openDashboard(undefined, { focus });
   }
 
   function rememberWidget() {
@@ -308,12 +311,16 @@ function createWindows(environment, parts) {
     return window;
   }
 
-  function openDashboard(page) {
+  function openDashboard(page, { focus = true } = {}) {
     if (lifecycleState.quitting || !windowsState.win || windowsState.win.isDestroyed() || !windowsState.dashboard || windowsState.dashboard.isDestroyed()) return;
     if (page && !recordingState.permissionsOnboarding) windowsState.dashboard.webContents.send('navigate', page);
-    windowsState.win.hide(); windowsState.dashboard.show();
-    if (macOS) app.focus({ steal: true });
-    windowsState.dashboard.focus(); parts.presentation.update();
+    windowsState.win.hide();
+    if (focus) {
+      windowsState.dashboard.show();
+      if (macOS) app.focus({ steal: true });
+      windowsState.dashboard.focus();
+    } else windowsState.dashboard.showInactive();
+    parts.presentation.update();
     void parts.providers.refreshCodexProfiles();
     if (providersState.selectedProvider==='claude') void parts.providers.refreshClaudeProfiles();
   }

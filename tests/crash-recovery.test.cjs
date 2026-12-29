@@ -4,9 +4,10 @@ const { spawnSync } = require('node:child_process');
 const scenario = require('./helpers/app-scenario.cjs');
 const testDirectory = require('./helpers/test-directory.cjs');
 
-async function launch(t, dataDir) {
+async function launch(t, dataDir, expectedRecovery) {
   const app = scenario({ dataDir, preserveTimers: true });
   await app.run('restoreHistory({ applicationAudio: true })');
+  if (expectedRecovery !== undefined) assert.equal(app.run('hasPendingRecovery()'), expectedRecovery);
   app.run('restoreActiveSession()');
   app.run('recoverySnapshot = () => ({ page: "transcript" }); restoreWorkspace = view => { fakeWin.restored = view; return true; }');
   app.run('startRecovery()');
@@ -76,7 +77,7 @@ for (const state of ['recording', 'paused', 'clean exit', 'ended']) {
     if (state === 'clean exit') before.run('finishRecovery()');
     await before.run('closeHistory()');
 
-    const app = await launch(t, dataDir);
+    const app = await launch(t, dataDir, state !== 'clean exit');
     const starts = capture(app);
     await app.run('resumeMedia()');
     await app.run('resumeMedia()');

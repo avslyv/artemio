@@ -527,6 +527,15 @@
     "Try selecting a screen again. If the picker does not appear, check your Linux screen-sharing settings.": "Wählen Sie erneut einen Bildschirm. Falls keine Auswahl erscheint, prüfen Sie die Einstellungen zur Bildschirmfreigabe unter Linux.",
     "Unlock your Windows session and check again.": "Entsperren Sie Ihre Windows-Sitzung und wiederholen Sie die Prüfung.",
     "Check your Linux screen-sharing settings and try again.": "Prüfen Sie die Einstellungen zur Bildschirmfreigabe unter Linux und versuchen Sie es erneut.",
+    "On startup": "Beim Start",
+    "Always start in stealth mode": "Immer im Stealth-Modus starten",
+    "Stealth mode turns on content protection and keeps focus in other apps. When off, Artёmio restores your privacy settings from the last session.": "Der Stealth-Modus aktiviert den Inhaltsschutz und belässt den Fokus in anderen Apps. Ist die Option aus, übernimmt Artёmio die Datenschutzeinstellungen der letzten Sitzung.",
+    "Always open in mini mode": "Immer im Mini-Modus öffnen",
+    "When off, the widget reopens only if it was visible when you quit.": "Ist die Option aus, öffnet sich das Widget nur wieder, wenn es beim Beenden sichtbar war.",
+    "What to open": "Beim Start öffnen",
+    "Dashboard": "Übersicht",
+    "Last chat": "Letzter Chat",
+    "In mini mode, choosing Dashboard opens your last chat in the widget.": "Wenn „Übersicht“ ausgewählt ist, öffnet das Widget im Mini-Modus den letzten Chat.",
     "Content protection": "Inhaltsschutz",
     "With protection off, the window can appear in screenshots and screen sharing.": "Bei deaktiviertem Schutz kann das Fenster in Screenshots und bei der Bildschirmfreigabe sichtbar sein.",
     "Allowed": "Erlaubt",
@@ -2072,6 +2081,9 @@
     "Could not read the local webhook settings.": "Lokale Webhook-Einstellungen konnten nicht gelesen werden.",
     "Webhook text exceeds 100,000 characters.": "Der Webhook-Text überschreitet 100.000 Zeichen.",
     "Could not confirm webhook delivery. Check n8n before retrying.": "Webhook-Zustellung nicht bestätigt. Prüfe n8n vor dem erneuten Senden.",
-    "URLs are stored as plain text. Enter the token without “Bearer”. Leave it blank to keep the saved token for this URL.": "URLs werden im Klartext gespeichert. Gib das Token ohne „Bearer“ ein. Lass das Feld leer, um das gespeicherte Token für diese URL zu behalten."
+    "URLs are stored as plain text. Enter the token without “Bearer”. Leave it blank to keep the saved token for this URL.": "URLs werden im Klartext gespeichert. Gib das Token ohne „Bearer“ ein. Lass das Feld leer, um das gespeicherte Token für diese URL zu behalten.",
+    "The API is not available from this network location. Connect a VPN in a supported country and reconnect.": "Die API ist von diesem Netzwerkstandort aus nicht verfügbar. Verbinden Sie sich mit einem VPN in einem unterstützten Land und verbinden Sie erneut.",
+    "The API returned HTTP {code}. Server: {detail}": "Die API hat HTTP {code} zurückgegeben. Server: {detail}",
+    "Could not connect to {provider}. Server: {detail}": "Verbindung zu {provider} fehlgeschlagen. Server: {detail}"
   }
 }

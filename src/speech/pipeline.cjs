@@ -110,7 +110,7 @@ class AudioPipeline extends EventEmitter {
     if (segment.source === 'Computer' && this.refinement && this.refinement.sessionId === sessionId) {
       await this.refinement.capture(segment.path, segment.at);
     }
-    const wordAligned = this.engine === 'gigaam';
+    const wordAligned = this.engine === 'gigaam' || this.engine === 'tinyasr';
     // Publish all speaker turns synchronously so no save can split a segment.
     const turns = await Array.fromAsync(transcribeCapturedSegment(segment, { ...options, transcribe, wordAligned, keepSource: !!commit }));
     for (const transcript of turns) {

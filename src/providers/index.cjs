@@ -11,9 +11,18 @@ const forwardedEvents = [
 ];
 
 function createClients(cwd) {
+  // Direct API calls must honour the system proxy (manual or PAC), like a
+  // browser. The global fetch (undici) ignores it, so API providers would
+  // bypass a corporate proxy or a VPN and hit geo-restricted endpoints
+  // directly. Electron's net.fetch uses Chromium's network stack.
+  let fetcher;
+  try {
+    const { net } = require('electron');
+    if (typeof net?.fetch === 'function') { fetcher = net.fetch.bind(net); fetcher.__electronNet = true; }
+  } catch {}
   const clients = { codex: new CodexClient(cwd), claude: new ClaudeClient(cwd), antigravity: new AntigravityClient(cwd) };
   for (const item of PROVIDERS) {
-    if (item.protocol) clients[item.id] = new DirectClient(item);
+    if (item.protocol) clients[item.id] = new DirectClient(item, fetcher);
   }
   return clients;
 }

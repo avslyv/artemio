@@ -195,10 +195,11 @@ In **Dashboard → Settings → General settings**, choose your interface and re
 | Local model | macOS on Apple Silicon | Windows and Linux |
 | --- | --- | --- |
 | GigaAM v4 | 242 MB · CPU | 242 MB · CPU |
+| tinyASR en-ru-uk | 39 MB · CPU | 39 MB · CPU, Windows only |
 | Whisper large-v3-turbo | 1.6 GB · MLX | 1.04 GB · CPU |
 | Parakeet TDT v3 | 2.51 GB · MLX | 670 MB · CPU |
 
-Approximate sizes for a fresh download. Artёmio downloads the selected local model if missing, shows progress and offers a retry. CPU models use sherpa-onnx. Pause recording and wait for pending speech before changing model or language. [Model files and versions](src/speech/speech-model.cjs)
+Approximate sizes for a fresh download. Artёmio downloads the selected local model if missing, shows progress and offers a retry. tinyASR runs in a separate Rust worker. The other CPU models use sherpa-onnx. Pause recording and wait for pending speech before changing model or language. [Model files and versions](src/speech/speech-model.cjs)
 
 **Codex dictation** is an experimental online option. It uses your Codex sign-in to send speech segments to ChatGPT’s undocumented `backend-api/transcribe` endpoint. If authentication or transcription fails, the rest of the recording uses local Parakeet, which may need to download first. The next recording tries Codex again.
 
@@ -235,7 +236,7 @@ Run `artemio-0.2.0-windows-x64-setup.exe` to install Artёmio for your Windows a
 - Office, OpenDocument, EPUB, scan and PDF imports use Python 3 with the Windows launcher (`py.exe`). To import PDFs, install the PDF dependency with `py -3 -m pip install pypdf`.
 - For local OCR, install Tesseract with English and Russian language data and make `tesseract` available on PATH. Scanned PDFs also require Poppler's `pdftoppm` on PATH.
 
-To build the Windows app, install Node.js 22.16 or newer, npm and the .NET 9 SDK, then run `npm ci`. For the installer, put NSIS `makensis` on your `PATH` and run `npm run build:windows:installer`. For portable ZIPs, use `npm run build:windows -- x64` or `npm run build:windows -- arm64`. The output is in `.build/windows`. These commands also support cross-building from macOS. To develop on Windows, build for the host architecture once to create the capture helper, then run `npm start`.
+To build the Windows app, install Node.js 22.16 or newer, npm, Rust 1.89.0 via rustup and the .NET 9 SDK, then run `npm ci`. For the installer, put NSIS `makensis` on your `PATH` and run `npm run build:windows:installer`. For portable ZIPs, use `npm run build:windows -- x64` or `npm run build:windows -- arm64`. The output is in `.build/windows`. These commands also support cross-building from macOS. To develop on Windows, build for the host architecture once to create the capture helper, then run `npm start`.
 
 ## Linux
 
@@ -254,7 +255,7 @@ To build the portable app, run `npm ci` with Node.js 22.16 or newer, then `npm r
 ## macOS requirements
 
 - A Mac running macOS 15 or later on Apple silicon.
-- For building from source only, install Node.js 22.16 or newer, npm, standalone CPython 3.12 and Xcode Command Line Tools (`xcode-select --install`).
+- For building from source only, install Node.js 22.16 or newer, npm, Rust 1.89.0 via rustup, standalone CPython 3.12 and Xcode Command Line Tools (`xcode-select --install`).
 - For Shortcuts and Spotlight actions, build the app with full Xcode selected, for example `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer make build`. Local builds with only Command Line Tools skip these actions.
 - At least one answer provider. You can use [a local server or cloud API](#connect-models) or one of these CLI integrations.
   - [Codex](https://developers.openai.com/codex/auth), signed in on this Mac with the desktop app or a standalone Codex CLI.
@@ -422,7 +423,9 @@ The CLI uses a local socket or a Windows named pipe. While enabled, programs wit
 
 In **Dashboard → Settings**, press **⌘ + F** on macOS or **Ctrl + F** on Windows and Linux to focus **Find a setting**. Type part of a label, choose a match with ↑ or ↓ and press Enter to jump to it. Esc clears the search. In **History**, the same shortcut focuses chat search. Use ↓ to move from the search field to the first result.
 
-The Artёmio widget stays above other windows. Choose **Widget** on Home or click the small window icon at the top right of the chat. Drag the widget by its title. Drag the lower-right corner to resize it. Double-click the corner to restore the default size. Artёmio remembers the position, width and separate heights for the collapsed and expanded widget. Leave the widget visible when you quit to reopen it in the same spot on the next launch. The chat expands for replies. Press **Esc** or click the arrow to the left of the input to collapse it. Click the diagonal arrows to return to the full panel with the same chat and draft.
+Under **Settings → General settings → On startup → What to open**, choose **Dashboard** (the default), **Last chat** or **New chat**. **Last chat** reopens the chat you had open when you quit, including your draft. **New chat** opens a blank chat and keeps the previous chat and draft in History. In mini mode, **Dashboard** opens your last chat in the widget. After a crash, Artёmio first tries to recover the interrupted chat.
+
+The Artёmio widget stays above other windows. Choose **Widget** on Home or click the small window icon at the top right of the chat. Drag the widget by its title. Drag the lower-right corner to resize it. Double-click the corner to restore the default size. Artёmio remembers the position, width and separate heights for the collapsed and expanded widget. If the widget is visible when you quit Artёmio, it reopens in the same spot by default. This also applies when you start a new chat on launch. Incognito chats are excluded. To open the widget on every launch, turn on **Settings → General settings → On startup → Always open in mini mode**. The chat expands for replies. Press **Esc** or click the arrow to the left of the input to collapse it. Click the diagonal arrows to return to the full panel with the same chat and draft.
 
 **Keyboard First** works in the chat and Dashboard. Press **F1** to see your current shortcuts. Use **F6** or **Shift+F6** to switch areas and **Tab** or **Shift+Tab** to move between controls. Use the arrow keys in toolbars and lists, **Home** or **End** to jump to either end, and **Enter** or **Space** to activate a button. Press **Esc** to close a dialog or go back.
 
@@ -670,6 +673,8 @@ OCR accepts PNG, JPEG, BMP, GIF, TIFF and WebP, plus HEIC and HEIF on macOS. mac
 
 **Audio.** Transcripts arrive in segments. Short or overlapping turns can be unlabeled or assigned to the wrong speaker. Echo suppression uses the selected playback source as a reference. Audio leaking into the microphone from another source can remain in the transcript.
 
+**Stealth mode on startup.** Select **Settings → General settings → On startup → Always start in stealth mode** to enable content protection and keep focus in other apps on every launch. With this switch off, Artёmio remembers both settings as you left them. Turning off the startup switch leaves current protection unchanged. You can choose mini mode independently.
+
 **Screen sharing.** Privacy mode asks macOS and Windows to exclude the overlay from capture. Some capture tools, including apps using ScreenCaptureKit on macOS, can still show it. Linux has no capture exclusion here. The process remains visible in system tools. Test with your sharing app before a call. [Electron’s capture limitations](https://www.electronjs.org/docs/latest/api/browser-window#winsetcontentprotectionenable-macos-windows)
 
 **Process name and window title.** In **Settings → General settings → Privacy**, select **Default** for the standard names, **Custom** for your own window title, or **Random** for a new main process name and matching window title on each launch, such as `c5e790a6b432`. Quit Artёmio completely and reopen it to apply changes. Opening another chat or window keeps the current name.
@@ -836,6 +841,12 @@ Artёmio transcribes saved WAV segments from the pending queue locally and adds 
 
 ## Development and tests
 
+> [!IMPORTANT]
+> **Do not commit model weights, model archives or full copies of third-party library source code.**
+> Download models to a local cache on first use, as [GigaAM](src/speech/speech-model.cjs) does.
+> If a build needs library sources, fetch them into `.build/`, as the [FluidAudio](scripts/compile-diarize.cjs) and [tinyASR](scripts/tinyasr-source.cjs) build scripts do.
+> Pin the version or commit hash in the repository and verify the SHA-256 digest of each downloaded file.
+
 | Command | Scope |
 | --- | --- |
 | `npm test` | Offline JavaScript tests. The macOS signing test requires the identity created during setup. |
@@ -931,5 +942,7 @@ REA was a reference for interaction patterns. [REA repository](https://github.co
 The MLX speech workers use [parakeet-mlx](https://github.com/senstella/parakeet-mlx) and [mlx-whisper](https://github.com/ml-explore/mlx-examples/tree/main/whisper).
 
 Artёmio runs [Pyannote Community-1](https://huggingface.co/pyannote/speaker-diarization-community-1) through the [diarization-js ONNX port](https://huggingface.co/briox/diarization-js-community-1) with PLDA and VBx. Alternative engines include [Sherpa-ONNX](https://k2-fsa.github.io/sherpa/onnx/speaker-diarization/models.html) and [FluidAudio](https://github.com/FluidInference/FluidAudio) on Apple silicon. The first macOS native build fetches the pinned FluidAudio source archive and checks its SHA-256 digest.
+
+The first macOS or Windows build downloads [tinyASR](https://github.com/dkaraush/tinyasr) source files to `.build/tinyasr` and verifies each file against the [pinned sizes and SHA-256 digests](native/tinyasr/source.json). The release source ZIP includes these files in `third-party/tinyasr`. Models download separately the first time you select tinyASR.
 
 The diagrams use Lucide and Feather icons. [Icon license](src/renderer/panel/diagram-icons.LICENSE.txt)

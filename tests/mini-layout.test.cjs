@@ -76,46 +76,107 @@ test('a clean restart reopens the widget at the last drag, even when a reply and
   next.win.focus = () => assert.fail('Restoring a widget should not take focus');
   await next.run('restoreHistory({})');
   next.run('restoreActiveSession(); openInitialWindow()');
+  assert.equal(next.run('preferences.startInMiniMode'), false);
   assert.equal(shown, true);
   assert.deepEqual(next.win.getBounds(), corner);
   assert.equal(next.run('mini && compact && !listening'), true);
   next.run('setMini(false)');
   assert.deepEqual(next.win.getBounds(), panelWindow().getBounds());
+  next.run('quitting = true; closeWindowResources()');
+  assert.equal(await next.run('flush()'), true);
+  await next.run('closeHistory()');
+
+  const last = fixture({ dataDir });
+  await last.run('restoreHistory({})');
+  last.run('restoreActiveSession(); openInitialWindow()');
+  assert.equal(last.run('mini'), false);
 });
 
-test('leaving the widget keeps its position for manual opening without reopening it on launch', () => {
-  for (const reason of ['full', 'hidden', 'incognito']) {
+test('only a visible regular widget is restored automatically, including during temporary capture hiding', () => {
+  for (const reason of ['visible', 'full', 'hidden', 'minimized', 'incognito', 'capture']) {
     const first = fixture();
     first.run('setMini(true)');
     const corner = { x: 115, y: 97, width: 380, height: 104 };
     first.win.setBounds(corner);
     if (reason === 'full') first.run('setMini(false)');
-    if (reason === 'hidden') first.win.isVisible = () => false;
+    if (reason === 'hidden' || reason === 'capture') first.win.isVisible = () => false;
+    if (reason === 'capture') first.run('restorePanelAfterCapture = true');
+    if (reason === 'minimized') first.win.isMinimized = () => true;
     if (reason === 'incognito') first.chat().incognito = true;
     first.run('closeWindowResources()');
     const saved = first.run('preferences.widgetPlacement');
-    assert.equal(saved.open, false, reason);
+    const reopen = reason === 'visible' || reason === 'capture';
+    assert.equal(saved.open, reopen, reason);
+    assert.equal(first.run('preferences.startInMiniMode'), false, reason);
     const next = fixture();
     next.run(`preferences.widgetPlacement = ${JSON.stringify(saved)}; openInitialWindow()`);
-    assert.equal(next.run('mini'), false, reason);
+    assert.equal(next.run('mini'), reopen, reason);
     next.run('setMini(true)');
     assert.deepEqual(next.win.getBounds(), corner);
+  }
+});
+
+test('mini startup can be forced after closing the widget, or restored with a new chat', () => {
+  for (const [force, open, x, expected] of [
+    [true, false, 50, true], [false, true, 50, true], [false, false, 50, false], [false, true, 'bad', false],
+  ]) {
+    const app = fixture();
+    Object.assign(app.run('preferences'), { startupView: 'new-chat', startInMiniMode: force, widgetPlacement: { x, y: 70, open } });
+    app.run('openInitialWindow()');
+    assert.equal(app.run('mini'), expected);
+  }
+});
+
+test('restored privacy and mini mode work independently, even without saved bounds', () => {
+  for (const [contentProtection, noFocusWhenPrivate] of [[false, false], [true, false], [false, true], [true, true]]) {
+    for (const startInMiniMode of [false, true]) {
+      const app = fixture();
+      const shown = [];
+      app.win.show = () => shown.push('mini');
+      app.electron.app.focus = () => {};
+      app.application.windows.state.dashboard = {
+        isDestroyed: () => false, isVisible: () => false, focus() {},
+        show: () => shown.push('dashboard'), showInactive: () => shown.push('inactive'),
+      };
+      Object.assign(app.run('preferences'), { startInMiniMode, contentProtection, noFocusWhenPrivate });
+      app.run('openInitialWindow()');
+      assert.equal(app.run('mini'), startInMiniMode);
+      assert.deepEqual(shown, [startInMiniMode ? 'mini' : contentProtection && noFocusWhenPrivate ? 'inactive' : 'dashboard']);
+    }
+  }
+});
+
+test('both chat destinations open the panel directly and respect mini and stealth settings', () => {
+  for (const startupView of ['last-chat', 'new-chat']) for (const startInMiniMode of [false, true]) {
+    for (const startInStealthMode of [false, true]) {
+      const app = fixture();
+      const shown = [];
+      app.win.show = () => shown.push('chat');
+      app.win.focus = () => shown.push('focus');
+      Object.assign(app.run('preferences'), {
+        startupView, startInMiniMode, startInStealthMode, contentProtection: startInStealthMode, noFocusWhenPrivate: startInStealthMode,
+      });
+      app.run('openInitialWindow()');
+      assert.equal(app.run('mini'), startInMiniMode);
+      assert.deepEqual(shown, startInMiniMode || startInStealthMode ? ['chat'] : ['chat', 'focus']);
+    }
   }
 });
 
 test('startup respects explicit pages and onboarding and fits the widget to the remaining display', () => {
   for (const start of ["openInitialWindow('history')", 'permissionsOnboarding = true; openInitialWindow()']) {
     const app = fixture();
-    app.run('preferences.widgetPlacement = { x: -700, y: 129, open: true }; ' + start);
+    app.run('preferences.startInMiniMode = true; preferences.widgetPlacement = { x: -700, y: 129 }; ' + start);
     assert.equal(app.run('mini'), false);
     app.run('setMini(true)');
     assert.deepEqual(app.win.getBounds(), { x: 0, y: 129, width: 380, height: 104 });
   }
   const app = fixture();
-  app.run("preferences.widgetPlacement = { x: '10', y: 75, open: true }; openInitialWindow()");
-  assert.equal(app.run('mini'), false);
-  app.run('preferences.widgetPlacement = { x: -800, y: 243, open: true }; openInitialWindow()');
-  assert.deepEqual(app.win.getBounds(), { x: 0, y: 243, width: 380, height: 104 });
+  app.run("preferences.startInMiniMode = true; preferences.widgetPlacement = { x: '10', y: 75 }; openInitialWindow()");
+  assert.equal(app.run('mini'), true);
+  const next = fixture();
+  next.run('preferences.startInMiniMode = true; preferences.widgetPlacement = { x: -800, y: 243 }; openInitialWindow()');
+  assert.deepEqual(next.win.getBounds(), { x: 0, y: 243, width: 380, height: 104 });
 });
 
 test('opening Mini from Home preserves the draft and keeps recording compact until the user expands it', async () => {
@@ -299,7 +360,7 @@ test('widget resizing rejects invalid sizes, respects minimums and fits a smalle
   const original = win.getBounds();
   await action('resize-widget', { width: 600, height: 344 });
   assert.deepEqual(win.getBounds(), original);
-  run("preferences.widgetPlacement = {x: 50, y: 45, open: true, width: -5, height: 'bad', expandedHeight: 8, expanded: true}; openInitialWindow()");
+  run("preferences.startInMiniMode = true; preferences.widgetPlacement = {x: 50, y: 45, width: -5, height: 'bad', expandedHeight: 8, expanded: true}; openInitialWindow()");
   await action('resize-widget', { width: null, height: 301 });
   assert.deepEqual(win.getContentSize(), [380, 104]);
   await action('resize-widget', { width: 190, height: 52 });

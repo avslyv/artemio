@@ -141,6 +141,22 @@ test('profile settings transfer the palette and accent and apply a native scheme
   assert.equal(preferences.accentColor, '#fabcde');
 });
 
+test('profile transfer keeps the current privacy settings independent of the next startup', async t => {
+  const { a, b, target, save, preview, apply, read } = await setup(t);
+  const options = { startInStealthMode: true, startInMiniMode: false, startupView: 'last-chat', contentProtection: false, noFocusWhenPrivate: true };
+  Object.assign(a.run('preferences'), options);
+  await save();
+  const { settings } = (await read()).profile;
+  Object.assign(b.run('preferences'), { startInStealthMode: true, startInMiniMode: true, contentProtection: true });
+  await apply(await preview(), { sections: ['settings'], chats: [] });
+  const stored = await readHistory(target);
+  for (const [key, value] of Object.entries(options)) {
+    assert.equal(settings[key], value, key);
+    assert.equal(b.run('preferences')[key], value, key);
+    assert.equal(stored.preferences[key], value, key);
+  }
+});
+
 test('named themes survive profile transfer, collisions and repeat imports without replacing local edits', async t => {
   const { a, b, target, save, preview, apply, read } = await setup(t);
   const remote = { id: 'custom-a', name: 'Моя тема', base: 'light', bg: '#ffffff', panel: '#eeeeee', ink: '#101020', accent: '#334499' };

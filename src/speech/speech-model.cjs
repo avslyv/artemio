@@ -49,10 +49,26 @@ const GIGAAM_ONNX = {
     'tokens.txt': [843, 'c6a37fab667d53c37e66835c90083808daa116c3993c5e93ce518b5a3896de6e'],
   },
 };
+// tinyasr (https://github.com/dkaraush/tinyasr) ships .gz files on GitHub, not Hugging Face.
+// Each spec: [gzSize, gzSha256, plainSize, plainSha256]. The worker (native/tinyasr)
+// loads the uncompressed .tzf + Silero VAD and uses tinylid to pick en/ru/uk per segment.
+const TINYASR = {
+  model: 'dkaraush/tinyasr',
+  revision: '8bdecc4d2bdd3eb53f3c7961372f8b102ea86dd0',
+  download: 'github',
+  files: {
+    'en-ru-uk.tzf': [33400935, '5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53', 38257705, '78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69'],
+    'silero_vad.onnx': [1936861, '4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13', 2204103, 'f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31'],
+    'tinylid.bin': [3878012, '3c5a84e8ef21c8245f07a9fe1f3ea2c0bf1366b2a2db7ecc26668d491ecf8e79', 4443098, 'fd4535843d26625a3267b5ca269e145007c62188da718672930bb409653e64bc'],
+  },
+};
 const MODELS = {
   whisper: { name: 'Whisper large-v3-turbo', mlx: WHISPER_MLX, onnx: WHISPER_ONNX },
   parakeet: { name: 'Parakeet TDT v3', mlx: MLX, onnx: ONNX },
   gigaam: { name: 'GigaAM v4', onnx: GIGAAM_ONNX },
+  // The Rust worker is built and shipped for macOS and Windows; on
+  // Linux the engine is not offered instead of failing at spawn time.
+  ...(['darwin', 'win32'].includes(process.platform) ? { tinyasr: { name: 'tinyASR en-ru-uk', onnx: TINYASR } } : {}),
 };
 const LOCAL_ENGINES = Object.keys(MODELS);
 const SUPPORTED_ENGINES = [...LOCAL_ENGINES, 'codex'];
@@ -81,7 +97,7 @@ async function missingFiles(directory, files) {
 class SpeechModel {
   constructor({ cache, engine = 'parakeet', useMlx = process.platform === 'darwin', onChange = () => {} }) {
     const model = MODELS[localEngine(engine)];
-    this.info = (useMlx && model.mlx) || model.onnx;
+    this.info = useMlx && model.mlx && engine !== 'tinyasr' ? model.mlx : model.onnx;
     this.useMlx = this.info === model.mlx;
     this.name = model.name;
     this.directory = path.resolve(cache, `${this.info.model.split('/')[1]}-${this.info.revision.slice(0, 7)}`);
@@ -109,6 +125,13 @@ class SpeechModel {
 
   async cachedPath() {
     const entries = Object.entries(this.info.files);
+    if (this.info.download === 'github') {
+      const missing = await Promise.all(entries.map(async ([name, spec]) => {
+        const local = await fs.stat(path.join(this.directory, name)).catch(() => null);
+        return !local?.isFile() || local.size !== spec[2];
+      }));
+      return missing.every(value => !value) ? this.directory : undefined;
+    }
     if (!(await missingFiles(this.directory, entries)).length) return this.directory;
     if (!this.useMlx) return;
     const snapshot = mlxSnapshot(this.info);
@@ -116,6 +139,7 @@ class SpeechModel {
   }
 
   async findOrDownload() {
+    if (this.info.download === 'github') return this.findOrDownloadGithub();
     const { model, revision, files, filePrefix = '' } = this.info;
     const entries = Object.entries(files);
     const missing = await missingFiles(this.directory, entries);
@@ -151,6 +175,47 @@ class SpeechModel {
         throw new Error(`Could not download ${this.name} (${file}): ${error.message}`, { cause: error });
       }
       completed += spec[0];
+      publish(completed);
+    }
+    this.setStatus(null);
+    return this.directory;
+  }
+
+  async findOrDownloadGithub() {
+    const { model, revision, files } = this.info;
+    const entries = Object.entries(files);
+    const missing = [];
+    for (const [file, spec] of entries) {
+      const local = await fs.stat(path.join(this.directory, file)).catch(() => null);
+      if (!local?.isFile() || local.size !== spec[2]) missing.push([file, spec]);
+    }
+    if (!missing.length) {
+      if (this.status) this.setStatus(null);
+      return this.directory;
+    }
+    const total = entries.reduce((sum, [, [, , plainSize]]) => sum + plainSize, 0);
+    let completed = total - missing.reduce((sum, [, spec]) => sum + spec[2], 0);
+    const publish = downloaded => this.setStatus({ phase: 'downloading', downloaded, total });
+    publish(completed);
+    await fs.mkdir(this.directory, { recursive: true });
+    for (const [file, spec] of missing) {
+      try {
+        const target = path.join(this.directory, file);
+        const gz = `${target}.gz`;
+        await downloadModelFile(`https://raw.githubusercontent.com/${model}/${revision}/models/${file}.gz`, gz, spec.slice(0, 2), { signal: this.controller.signal });
+        const { gunzip } = await import('node:zlib');
+        const { promisify } = await import('node:util');
+        const { createHash } = await import('node:crypto');
+        const plain = await promisify(gunzip)(await fs.readFile(gz));
+        if (plain.length !== spec[2] || createHash('sha256').update(plain).digest('hex') !== spec[3]) {
+          throw new Error('Model checksum mismatch after decompression');
+        }
+        await fs.writeFile(target, plain);
+        await fs.rm(gz, { force: true });
+      } catch (error) {
+        throw new Error(`Could not download ${this.name} (${file}): ${error.message}`, { cause: error });
+      }
+      completed += spec[2];
       publish(completed);
     }
     this.setStatus(null);

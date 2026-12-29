@@ -24,6 +24,11 @@ function createPersistence({ dataDir }, parts) {
         pendingKnowledgeRemovals: materialsState.pendingKnowledgeRemovals,
         memoryPolicies: materialsState.memoryPolicies,
       } = await historyStore.load({ applicationAudio, systemLocale }));
+      const { preferences } = settingsState;
+      if (preferences.startInStealthMode) {
+        preferences.contentProtection = true;
+        preferences.noFocusWhenPrivate = true;
+      }
     } catch {
       persistenceState.readOnly = true;
     }

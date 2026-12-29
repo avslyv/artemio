@@ -176,9 +176,17 @@ function createSessions(environment, parts) {
     settingsState.modeId = session.modeId || settingsState.modeId;
   }
 
-  function restoreActiveSession() {
+  function restoreActiveSession({ newChat = false } = {}) {
     const session = active() || sessionsState.sessions[0];
     if (!session) return newSession();
+    if (newChat && (hasHistory(session) || session.pendingAudio?.length || session.endedAt || session.listenedMs)) {
+      const fresh = sessionRecord(session.modeId || settingsState.modeId);
+      fresh.materialProfileId = parts.materials.activeMaterialProfileId(session);
+      // The saved chat was never opened in this process, so there is no
+      // provider thread or screen context to detach from it.
+      sessionsState.activeId = undefined;
+      return newSession(fresh);
+    }
     activateSession(session);
     return session;
   }

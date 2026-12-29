@@ -38,6 +38,23 @@ jobs:
           sudo apt-get install -y --no-install-recommends xvfb xauth python3-xlib python3-gi gir1.2-adw-1 dbus-daemon libglib2.0-bin
           xvfb-run -a /usr/bin/python3 -I -B tests/smoke/linux-desktop.py
           dbus-run-session -- /usr/bin/python3 -I -B tests/smoke/krunner.py
+  tinyasr:
+    runs-on: macos-latest
+    steps:
+      - name: Check out the application
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.89.0'
+          targets: x86_64-pc-windows-msvc, aarch64-pc-windows-msvc
+      - name: Compile the tinyASR worker
+        run: |
+          node scripts/compile-tinyasr.cjs
+          test -x .build/tinyasr-worker
+          cargo check --frozen --manifest-path native/tinyasr/Cargo.toml --target x86_64-pc-windows-msvc --target aarch64-pc-windows-msvc
   macos-capture:
     runs-on: macos-latest
     steps:

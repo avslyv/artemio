@@ -1,9 +1,11 @@
 const { stageRuntime } = require('./package-runtime.cjs');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs/promises');
+const fsSync = require('node:fs');
 const path = require('node:path');
 const AdmZip = require('adm-zip');
 const { APP_NAME, APP_ID, APP_VERSION, CAPTURE_BINARY, SOURCE_ARCHIVE } = require('../src/shared/branding.cjs');
+const { compileTinyAsrWindows } = require('./compile-tinyasr.cjs');
 
 const project = path.resolve(__dirname, '..');
 const output = path.join(project, '.build', 'windows');
@@ -19,7 +21,7 @@ function createWindowsZip(folder) {
   zip.addLocalFolder(folder, root);
   const bytes = zip.toBuffer();
   const archive = new AdmZip(bytes);
-  for (const name of [`${APP_ID}.exe`, `resources/${CAPTURE_BINARY}.exe`, `resources/app/${SOURCE_ARCHIVE}`]) {
+  for (const name of [`${APP_ID}.exe`, `resources/${CAPTURE_BINARY}.exe`, `resources/tinyasr-worker.exe`, `resources/app/${SOURCE_ARCHIVE}`]) {
     const entry = archive.getEntry(`${root}/${name}`);
     if (!entry?.header.size) throw new Error(`Missing or empty file in Windows ZIP: ${name}`);
   }
@@ -46,10 +48,12 @@ async function main() {
       // FileDescription is blank. Packager keeps Electron's value for ''.
       win32metadata: { FileDescription: ' ' },
       electronVersion: require('electron/package.json').version, out: output, overwrite: true, asar: false,
-      icon: path.join(stage, 'assets', 'artemio.ico'), extraResource: [path.join(capture, `${CAPTURE_BINARY}.exe`)],
+      icon: path.join(stage, 'assets', 'artemio.ico'), extraResource: [path.join(capture, `${CAPTURE_BINARY}.exe`), await compileTinyAsrWindows(arch, { required: process.platform === 'win32' })].filter(Boolean),
     });
     const publish = configureRelease(path.join(folder, 'resources'), 'win32', arch, installer ? 'setup' : 'zip');
     windowsSign(path.join(folder, 'resources', CAPTURE_BINARY + '.exe'));
+    const tinyAsr = path.join(folder, 'resources', 'tinyasr-worker.exe');
+    if (fsSync.existsSync(tinyAsr)) windowsSign(tinyAsr);
     windowsSign(path.join(folder, APP_ID + '.exe'));
     if (installer) {
       const setup = path.join(output, `${APP_ID}-${APP_VERSION}-windows-x64-setup.exe`);

@@ -23,6 +23,7 @@ for (const arch of ['x64', 'arm64']) {
     const files = new Map([
       [`${APP_ID}.exe`, Buffer.from(arch)],
       [`resources/${CAPTURE_BINARY}.exe`, Buffer.from([0, 1, 255])],
+      ['resources/tinyasr-worker.exe', Buffer.from('worker')],
       [`resources/app/${SOURCE_ARCHIVE}`, Buffer.from('source')],
       ['resources/app/src/cli/index.cjs', Buffer.from('console.log("CLI");')],
       ['resources/app/данные/тест.txt', Buffer.from('текст')],
@@ -47,7 +48,7 @@ for (const arch of ['x64', 'arm64']) {
 test('portable Windows packaging rejects missing or empty required files', async t => {
   const folder = await temporaryDirectory(t);
   await fs.mkdir(join(folder, 'resources', 'app'), { recursive: true });
-  for (const name of [`${APP_ID}.exe`, `resources/${CAPTURE_BINARY}.exe`, `resources/app/${SOURCE_ARCHIVE}`]) {
+  for (const name of [`${APP_ID}.exe`, `resources/${CAPTURE_BINARY}.exe`, 'resources/tinyasr-worker.exe', `resources/app/${SOURCE_ARCHIVE}`]) {
     const expected = { message: `Missing or empty file in Windows ZIP: ${name}` };
     assert.throws(() => createWindowsZip(folder), expected);
     await fs.writeFile(join(folder, name), '');

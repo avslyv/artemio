@@ -19,7 +19,7 @@ const { createDictation } = require('../providers/codex/dictation.cjs');
 const { createSpeechCompletion } = require('./speech-completion.cjs');
 
 function createRecording(environment, parts) {
-  const { applicationAudio, appDataDir, captureBinary, captureLaunch, dataDir, linux, macOS, python, root, runFile, uiFixture, wayland, windows } = environment;
+  const { applicationAudio, appDataDir, captureBinary, captureLaunch, dataDir, linux, macOS, python, root, runFile, uiFixture, wayland, windows, tinyAsrWorker } = environment;
   const answersState = parts.answers.state;
   const attachmentsState = parts.attachments.state;
   const lifecycleState = parts.lifecycle.state;
@@ -443,7 +443,9 @@ function createRecording(environment, parts) {
         const session = parts.sessions.sessionById(sessionId);
         return parts.materials.vocabularyFor(session)?.hint;
       },
-      workerLaunch: engine => recordingState.speechModels[engine].useMlx ? mlxSpeechWorker : onnxSpeechWorker,
+      workerLaunch: engine => engine === 'tinyasr'
+        ? { command: tinyAsrWorker, args: [], env: {} }
+        : recordingState.speechModels[engine].useMlx ? mlxSpeechWorker : onnxSpeechWorker,
       prepareModel: async engine => {
         const model = recordingState.speechModels[engine];
         if (!settingsState.preferences.microphoneBrowser) return model.prepare();
