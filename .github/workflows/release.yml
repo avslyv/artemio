@@ -305,7 +305,7 @@ jobs:
           unzip -p "artemio-$VERSION-source.zip" docs/release-notes.md |
             sed -e "s|{{version}}|$VERSION|g" -e "s|{{repository}}|$repository|g" -e "s|{{download}}|$download|g" > "$notes"
           test -s "$notes"
-      - name: Ensure the tag points to the built commit and create the draft
+      - name: Ensure the tag points to the built commit and upload draft assets
         shell: bash
         working-directory: dist
         env:
@@ -318,12 +318,11 @@ jobs:
           releases() {
             gh api --paginate "$repo/releases?per_page=100" | jq --arg tag "$TAG" '.[] | select(.tag_name == $tag)'
           }
+          # Bind retries to this run and these exact builds, even if the notes are edited.
+          checksum=$(sha256sum SHA256SUMS)
+          marker="<!-- artemio:upload $GITHUB_RUN_ID $COMMIT ${checksum%% *} -->"
           existing=$(releases)
-          if [[ -n "$existing" ]]; then
-            echo "::error::A draft or release already exists for $TAG. Review it in Releases."
-            exit 1
-          fi
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+          if [[ -z "$existing" && "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             # A retry may find a tag from an earlier attempt. Never move or delete it.
             ref="refs/tags/$TAG"
             exists=$(gh api "$repo/git/matching-refs/tags/$TAG" | jq --arg ref "$ref" 'any(.[]; .ref == $ref)')
@@ -335,21 +334,79 @@ jobs:
             echo "::error::$TAG is missing or points to a different commit"
             exit 1
           fi
-          # Insert GitHub's generated Markdown before the banner, preserving multiline notes verbatim.
-          notes="$RUNNER_TEMP/release-notes.md"
-          gh api --method POST "$repo/releases/generate-notes" -f tag_name="$TAG" |
-            jq -er --rawfile template "$RUNNER_TEMP/release-template.md" \
-              --arg commits "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commits/$TAG" '
-              ($template | split("{{changelog}}")) as $parts |
-              if ($parts | length) != 2 then error("Expected one {{changelog}} in release template") else
-                (.body // "") |
-                if contains("**Full Changelog**") then .
-                else . + "\n\n**Full Changelog**: " + $commits end |
-                $parts[0] + . + $parts[1]
-              end' > "$notes"
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
-            --title "Artёmio $TAG" --notes-file "$notes" ./*
-          release=$(releases)
+          if [[ -z "$existing" ]]; then
+            # Insert GitHub's generated Markdown before the banner, preserving multiline notes verbatim.
+            notes="$RUNNER_TEMP/release-notes.md"
+            gh api --method POST "$repo/releases/generate-notes" -f tag_name="$TAG" |
+              jq -er --rawfile template "$RUNNER_TEMP/release-template.md" \
+                --arg commits "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commits/$TAG" '
+                ($template | split("{{changelog}}")) as $parts |
+                if ($parts | length) != 2 then error("Expected one {{changelog}} in release template") else
+                  (.body // "") |
+                  if contains("**Full Changelog**") then .
+                  else . + "\n\n**Full Changelog**: " + $commits end |
+                  $parts[0] + . + $parts[1]
+                end' > "$notes"
+            printf '\n%s\n' "$marker" >> "$notes"
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+              --title "Artёmio $TAG" --notes-file "$notes"
+            existing=$(releases)
+          fi
+          id=$(jq -ers --arg marker "$marker" '
+            if length == 1 and (.[0] | .draft == true and .author.login == "github-actions[bot]" and
+                (.body | contains($marker))) then .[0].id
+            else error("Expected a single draft from this run with matching builds. Review Releases.") end
+          ' <<< "$existing")
+
+          # Check every existing asset before writing. Never replace a completed upload.
+          expected=$({ cat SHA256SUMS; echo "$checksum"; } |
+            jq -Rn '[inputs | split("  ") | {key: .[1], value: ("sha256:" + .[0])}] | from_entries')
+          draft() {
+            gh api "$repo/releases/$id" |
+              jq -e --arg tag "$TAG" --arg marker "$marker" --argjson expected "$expected" '
+                if .draft != true or .tag_name != $tag or (.body | contains($marker) | not)
+                then error("Draft changed during upload")
+                elif all(.assets[]; $expected[.name] != null and
+                  ((.state == "uploaded" and .digest == $expected[.name]) or
+                   (.state == "starter" and .size == 0)))
+                then . else error("Unexpected or mismatched draft asset") end'
+          }
+
+          # Send one file at a time to the pinned draft. A timeout can leave an empty
+          # starter or an already complete upload, so read back the state before retrying.
+          for file in *; do
+            for attempt in 1 2 3 4; do
+              release=$(draft)
+              asset=$(jq -c --arg name "$file" '.assets[] | select(.name == $name)' <<< "$release")
+              if [[ -n "$asset" ]]; then
+                if jq -e '.state == "uploaded"' <<< "$asset" >/dev/null; then break; fi
+                starter=$(jq -er 'select(.state == "starter" and .size == 0) | .id' <<< "$asset")
+                gh api --method DELETE "$repo/releases/assets/$starter" --silent
+              fi
+              echo "Uploading $file (attempt $attempt/4)"
+              status=$(curl --silent --show-error --connect-timeout 20 --max-time 300 --output /dev/null \
+                --write-out '%{http_code}' --request POST --upload-file "$file" \
+                --header "Authorization: Bearer $GH_TOKEN" --header 'Content-Type: application/octet-stream' \
+                "https://uploads.github.com/$repo/releases/$id/assets?name=$file") || status=000
+              case "$status" in
+                201) break ;;
+                000|408|429|5??)
+                  if (( attempt < 4 )); then
+                    echo "::warning::Upload of $file failed (HTTP $status). Retrying."
+                    sleep $((5 * 2 ** (attempt - 1)))
+                    continue
+                  fi
+                  # The last request may also have succeeded despite a lost response.
+                  release=$(draft)
+                  if jq -e --arg name "$file" 'any(.assets[]; .name == $name and .state == "uploaded")' <<< "$release" >/dev/null; then
+                    break
+                  fi ;;
+              esac
+              echo "::error::Failed to upload $file (HTTP $status). Re-run failed jobs to resume this draft."
+              exit 1
+            done
+          done
+          release=$(draft)
           jq -e '.draft and (.assets | length == 11) and all(.assets[]; .state == "uploaded")' <<< "$release" >/dev/null
           diff -u <(printf '%s\n' * | sort) <(jq -r '.assets[].name' <<< "$release" | sort)
           # The in-app updater relies on GitHub's digest for the selected package.

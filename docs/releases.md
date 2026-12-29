@@ -32,7 +32,13 @@ A tag push always builds every platform. Both methods run the JavaScript and Swi
 
 Both triggers fill in the [release notes template](release-notes.md). The workflow replaces `{{version}}` with the version number without the leading `v`, `{{repository}}` with the repository URL and `{{download}}` with the download URL prefix for that version. It inserts GitHub’s generated notes at `{{changelog}}` so the banner appears last, after **Full Changelog**. You can edit the draft before publishing. The download links become public when you publish the release.
 
-Review the eleven attachments and the release notes in **Releases**. Click **Publish release** when ready. If an upload fails partway through, review and discard only the incomplete draft before rerunning the workflow. The workflow leaves existing releases untouched.
+The workflow uploads one file at a time and retries temporary failures up to three times per file. If the upload still fails, open the original run in **Actions** and choose **Re-run failed jobs** while the build artifacts are available.
+
+Keep the hidden `artemio:upload` comment in the notes. It identifies the run, commit and checksums so the job can skip verified files and preserve your edits. A new run cannot resume the draft.
+
+If the draft predates this retry support, review it and save any edits before discarding only the incomplete draft. Keep the tag and choose **Re-run failed jobs** on the original run. The workflow leaves published releases untouched.
+
+After the draft job succeeds, review the eleven attachments and the release notes in **Releases**. Click **Publish release** when ready.
 
 Run `make dmg` to build the installer in `.build/package`. The package installs the app in `/Applications` and links `/usr/local/bin/artemio-cli` to its bundled launcher. A conflicting command stops installation. Set `ARTEMIO_MAC_INSTALLER_IDENTITY` to a Developer ID Installer identity to sign the PKG. The updater continues to use the ZIP.
 
