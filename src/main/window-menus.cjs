@@ -288,6 +288,7 @@ function createWindowMenus({ linux, macOS, root, windows, launcherPath, desktop 
       ]);
     },
     'choose-model': async () => {
+      await parts.providers.refreshCodexModels();
       if(answersState.busy || answersState.requesting) throw new Error('Wait for the answer to finish before selecting another model.');
       if(!providersState.models.length) throw new UiError('Connect to {provider} to load your models.', { provider: parts.providers.backendName() });
       const session=parts.sessions.active();
@@ -303,7 +304,7 @@ function createWindowMenus({ linux, macOS, root, windows, launcherPath, desktop 
         const label = id ? displayName || id : parts.presentation.ui('Profile default');
         return { label, type: 'radio', checked: id === selection.selectedModel, click: () => choose({ model: id }) };
       });
-      if (target) {
+      if (target && parts.providers.canInheritModel(session)) {
         const label = parts.presentation.ui('Use {provider} chat settings', { provider: parts.providers.backendName() });
         choices.unshift({ label, type: 'radio', checked: !selection.selectedModel, click: () => choose({ model: '' }) });
       }

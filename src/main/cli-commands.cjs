@@ -67,6 +67,7 @@ async function ask(parts, text, signal) {
 
 async function execute(parts, [name, arg], signal) {
   const { settings, sessions, providers, presentation, windows, actions, answers } = parts;
+  if (name === 'models' || name === 'model') await providers.refreshCodexModels();
   const state = status(parts);
   if (name === 'status') return state;
   if (state.setup && name !== 'quit') throw new CliError('Finish setup in Artёmio first.');

@@ -577,6 +577,21 @@ test('history search isolates profiles, escapes snippets and navigates to the ma
   assert.deepEqual(last(d), {name:'start',value:{transcriptEntry:'speech'}});
 });
 
+test('the account page refreshes Codex and only offers the available model for a restricted linked chat', () => {
+  const d = dashboard();
+  d.h.run(`
+    active().codexTarget = { id: 'existing', model: 'fixture' };
+    account = { type: 'chatgpt' };
+    codexConnection = { profile: {}, restricted: true };
+    models = [{ model: 'gpt-reserve', displayName: 'Luna Reserve' }];
+  `);
+  d.render(d.fixture());
+  d.navigate('account');
+  const picker = d.document.getElementById('answer-model');
+  assert.deepEqual(Array.from(picker.options, option => option.textContent), ['Luna Reserve']);
+  assert.equal(last(d).name, 'refresh-codex-models');
+});
+
 test('reasoning effort can be selected while using the linked Codex chat model', async () => {
  const d = dashboard();
  const id = '019ac17c-1234-7000-8000-0123456789ab';

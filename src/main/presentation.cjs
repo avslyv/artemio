@@ -121,6 +121,7 @@ function createPresentation(environment, parts) {
       configuredProviderIds: parts.providers.configuredProviderIds(),
       apiConnection: isDirectProvider(providersState.selectedProvider) ? parts.providers.apiConnections.settings(providersState.selectedProvider) : undefined,
       reasoningEfforts: parts.providers.reasoningEfforts(selection.selectedModel || session?.codexTarget?.model),
+      canInheritModel: parts.providers.canInheritModel(session),
       connectionAuth: providersState.connectionAuth, accountSignInRequired: providersState.accountSignInRequired, quickReplyDefaults: quickReplyPrompts(settingsState.preferences.uiLocale),
       modeActions: modeActions(parts.settings.currentMode(), settingsState.preferences),
       modeActionDefaults: includeHistory ? Object.fromEntries(settingsState.modes.map(mode =>

@@ -6,7 +6,7 @@ const { RpcProcess, startCodexRpc, findCodex } = require('./rpc-process.cjs');
 
 const { BASE_INSTRUCTIONS } = require('../../conversation/mode-presets.cjs');
 const { runShortCompletion, prepareShortCompletion } = require('./short-completion.cjs');
-const { loadCodexAccount, listCodexModels, readDictationAccess } = require('./account.cjs');
+const { loadCodexAccount, listCodexModels, readCodexCatalog, readDictationAccess } = require('./account.cjs');
 const { codexLimits } = require('../usage-limits.cjs');
 const { codexImageInput } = require('../image-attachment.cjs');
 const { tokenCounts, sumTokenCounts } = require('../token-usage.cjs');
@@ -69,6 +69,7 @@ class CodexClient extends EventEmitter {
   observedWindows = new Map();
   threadUsage = new Map();
   #turnUsage = new Map();
+  #quotaOverrides = new Map();
   pendingChanges = new Map();
   pendingApprovals = new Map();
   async connect(profile) {
@@ -78,12 +79,12 @@ class CodexClient extends EventEmitter {
     if (startup.signal.aborted) { rpc.close(); startup.signal.throwIfAborted(); }
     this.rpc = rpc;
     try {
-      const {models,auth,account} = await this.configure(rpc, launch.env.CODEX_HOME);
+      const connection = await this.configure(rpc, launch.env.CODEX_HOME);
       startup.signal.throwIfAborted();
       if (rpc.closed) throw new Error('Reconnect to Codex to resume this chat.');
       this.launch=launch;
       this.watch(rpc);
-      return {models,auth,account,launch};
+      return { ...connection, launch };
     } catch (error) {
       if (this.rpc===rpc) this.disconnect();
       throw error;
@@ -91,7 +92,14 @@ class CodexClient extends EventEmitter {
   }
   watch(rpc) {
     rpc.replyToRequest = frame => this.#approval(rpc, frame);
-    rpc.on('notification', frame => this.#onUpdate(frame.method, frame.params || {}));
+    rpc.on('notification', ({ method, params }) => {
+      // Account notifications also arrive while idle and only carry a partial snapshot.
+      if (method === 'account/rateLimits/updated') {
+        if (rpc === this.rpc && this.catalog?.chatgpt) this.emit('modelsChanged');
+        return;
+      }
+      this.#onUpdate(method, params || {});
+    });
     rpc.on('diagnostic', diagnostic => this.emit('diagnostic', diagnostic));
     rpc.on('disconnected', ({ message }) => {
       this.#releaseTurn();
@@ -248,6 +256,13 @@ class CodexClient extends EventEmitter {
 
   listModels() { return listCodexModels(this.rpc); }
 
+  async refreshModels() {
+    const rpc = this.rpc;
+    const catalog = await readCodexCatalog(rpc, this.catalog);
+    if (rpc === this.rpc) this.catalog = catalog;
+    return catalog;
+  }
+
   async readUsageLimits() {
     return codexLimits(await this.rpc.request('account/rateLimits/read', {}, 8000));
   }
@@ -295,7 +310,8 @@ class CodexClient extends EventEmitter {
   async readThread(threadId) {
     const { thread } = await this.rpc.request('thread/read', { threadId, includeTurns: false });
     if (thread.id !== threadId || thread.ephemeral) throw new Error('This Codex chat is unavailable.');
-    return { ...threadSummary(thread), model: thread.model || undefined, ...(thread.cwd && { cwd: thread.cwd }) };
+    const model = this.#quotaOverrides.get(threadId)?.model || thread.model;
+    return { ...threadSummary(thread), model: model || undefined, ...(thread.cwd && { cwd: thread.cwd }) };
   }
 
   releaseThread(threadId) {
@@ -396,6 +412,7 @@ class CodexClient extends EventEmitter {
       : await this.rpc.request('thread/start', options);
     const { id, status } = result.thread;
     this.threadModel = result.model;
+    this.threadDefaults = { model: result.model, serviceTier: result.serviceTier || 'default', effort: result.reasoningEffort };
     this.threadCwd = existingCodexChat ? result.thread.cwd : this.cwd;
     this.profile = profile;
     this.thread = id;
@@ -500,7 +517,16 @@ class CodexClient extends EventEmitter {
         throw new Error('Enter a Codex chat ID or a codex://threads/ link.');
       }
       await this.#selectConversation({ ...request, smart, instructions }, options);
-      this.turnModel = model || this.threadModel || this.defaultModel;
+      // turn/start overrides persist on the server. An inherited linked chat needs
+      // its original settings sent once after a temporary quota switch.
+      if (existingCodexChat && this.catalog?.restricted && model && !this.#quotaOverrides.has(this.thread)) {
+        this.#quotaOverrides.set(this.thread, this.threadDefaults);
+      }
+      const restore = existingCodexChat && !this.catalog?.restricted && this.#quotaOverrides.get(this.thread);
+      if (!model && restore && this.catalog.models.some(m => m.model === restore.model)) {
+        request = { ...request, ...restore, effort: request.effort || restore.effort };
+      }
+      this.turnModel = request.model || this.threadModel || this.defaultModel;
       this.receivingTurn = true;
       this.reviewFileChanges = request.reviewFileChanges;
       this.reviewAccess = request.reviewAccess;
@@ -508,6 +534,7 @@ class CodexClient extends EventEmitter {
       this.markStage = options.mark;
       this.markStage?.('dispatched');
       const { turn } = await this.rpc.request('turn/start', params, 60_000);
+      if (restore) this.#quotaOverrides.delete(params.threadId);
       // The completion notification may already have released this turn.
       if (this.busy) this.turn = turn.id;
       return request.ephemeral ? {} : { threadId: this.thread };
@@ -555,6 +582,7 @@ class CodexClient extends EventEmitter {
     this.#releaseTurn();
     this.instructionProfiles.clear();
     this.threadUsage.clear();
+    this.#quotaOverrides.clear();
     this.modelWindows.clear();
     this.observedWindows.clear();
   }

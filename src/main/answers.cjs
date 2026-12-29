@@ -150,7 +150,8 @@ function createAnswers(environment, parts) {
     // A linked chat inherits its model unless the user selected an override.
     const id = selection.selectedModel || session.codexTarget?.model;
     const model = models.find(item => item.model === id);
-    if (!model && (isDirectProvider(selectedProvider) || (selection.selectedModel && linkedChatProvider(session)))) {
+    if (!model && (isDirectProvider(selectedProvider) || (selection.selectedModel && linkedChatProvider(session)) ||
+        (selectedProvider === 'codex' && providersState.codexConnection && !models.length))) {
       throw new Error('The selected model is unavailable. Reconnect to reload the model list.');
     }
     return model;
@@ -372,15 +373,17 @@ function createAnswers(environment, parts) {
     const { linkedProvider, home, boundHome } = checkConnection(s);
     const direct = isDirectProvider(providersState.selectedProvider);
     const antigravity = providersState.selectedProvider === 'antigravity';
-    const selection=parts.providers.answerSettings(s);
-    const model = selectedModel(selection, s);
-    const acceptsImages = supportsImages(model);
     if(answersState.busy || answersState.requesting || attachmentsState.capturing) throw new Error('Stop the current answer before sending. If a capture is in progress, wait for it to finish.');
     recordingState.audio.stopVoice?.();
     requestingNotes = notesOnly;
     answersState.requesting=true;presentationState.problem='';parts.presentation.update();
     let restoredImage, target;
     try {
+      const refresh = parts.providers.refreshStaleCodexModels();
+      if (refresh) await refresh;
+      const selection = parts.providers.answerSettings(s);
+      const model = selectedModel(selection, s);
+      const acceptsImages = supportsImages(model);
       const mode = parts.settings.currentMode();
       const access = pendingKnowledge = knowledgeAccess(s, mode);
       const manual = !retry && !automatic && chatTurn && !autoReply && kind === 'assist' && !request.screenText && !request.fromAnswer;
@@ -793,14 +796,16 @@ function createAnswers(environment, parts) {
       throw new Error('Stop the current answer or let screen capture finish before transcribing.');
     }
     const session = parts.sessions.active();
-    const selection = parts.providers.answerSettings(session);
-    const model = selectedModel(selection, session);
-    if (!supportsImages(model)) throw new Error('Select a model that accepts images.');
     answersState.requesting = true;
     presentationState.problem = '';
     parts.presentation.update();
     let images, screenText;
     try {
+      const refresh = parts.providers.refreshStaleCodexModels();
+      if (refresh) await refresh;
+      const selection = parts.providers.answerSettings(session);
+      const model = selectedModel(selection, session);
+      if (!supportsImages(model)) throw new Error('Select a model that accepts images.');
       images = parts.attachments.imagesForRequest(request, session);
       screenText = await readScreenshots(images, model, selection, timing);
       if (screenText === false) return false;
@@ -1188,6 +1193,7 @@ function createAnswers(environment, parts) {
       parts.presentation.report(error);
     });
     client.on('notice', parts.presentation.report);
+    client.on('modelsChanged', () => { void parts.providers.refreshCodexModels(true); });
     client.on('thread', (id, forkedFromId) => {
       if (answersState.transcription || activeAnswer?.chatTurn === false) return;
       const session = parts.sessions.active();
@@ -1211,6 +1217,9 @@ function createAnswers(environment, parts) {
     client.on('delta', text => receiveText(text, false));
     client.on('message', item => receiveText(item, true));
     client.on('completed', async turn => {
+      if (['usageLimitExceeded', 'rateLimitExceeded', 'modelNotFound'].includes(turn?.error?.codexErrorInfo)) {
+        void parts.providers.refreshCodexModels(true);
+      }
       // Keep the notes private and the turn busy until the whole draft passes.
       const pending = activeAnswer;
       const reported = turn?.usage;

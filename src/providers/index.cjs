@@ -7,7 +7,7 @@ const { DirectClient } = require('./direct-client.cjs');
 const { linkedChatProvider, chatProvider, routeState, routeRequest } = require('./chat-routing.cjs');
 
 const forwardedEvents = [
-  'thread', 'model', 'delta', 'message', 'completed', 'disconnected', 'diagnostic', 'cancelError', 'notice',
+  'thread', 'model', 'modelsChanged', 'delta', 'message', 'completed', 'disconnected', 'diagnostic', 'cancelError', 'notice',
 ];
 
 function createClients(cwd) {
@@ -69,6 +69,7 @@ class ProviderClient extends EventEmitter {
   generateText(request) { return this.#active.generateText(request); }
   contextBudget(request) { return this.#active.contextBudget(request); }
   readUsageLimits() { return this.#active.readUsageLimits?.() ?? []; }
+  refreshCodexModels() { return this.clients.codex.refreshModels(); }
   dictationAccess(launches, refreshToken) { return this.clients.codex.dictationAccess(launches, refreshToken); }
   listCodexThreads() { return this.clients.codex.listThreads(); }
   readCodexThread(id) { return this.clients.codex.readThread(id); }

@@ -197,6 +197,9 @@ function showSettings(section) {
     if(active) tab.setAttribute('aria-current','page'); else tab.removeAttribute('aria-current');
   }
   if(section==='general') void loadSources();
+  if (section === 'account' && state?.selectedProvider === 'codex' && state.connected && state.account) {
+    void act('refresh-codex-models');
+  }
   if (section === 'mcp') void mcpSettings.open();
   else mcpSettings.clearSecret();
 }
@@ -565,8 +568,8 @@ function renderSettings(s, busy) {
   ];
   $('account-details').innerHTML=details.map(([label,value])=>`<dt>${t(label)}</dt><dd>${escape(value)}</dd>`).join('');
   renderApiConnection(api, definition, locked);
-  const modelOptions=s.models.map(m=>[m.model,m.hidden?t('{model} · hidden in Codex',{model:m.displayName||m.model}):m.model ? m.displayName || m.model : t('Profile default')]);
-  if(target) modelOptions.unshift(['',t('Use {provider} chat settings',{provider})]);
+  const modelOptions=s.models.map(m=>[m.model, m.model ? m.displayName || m.model : t('Profile default')]);
+  if(target && s.canInheritModel) modelOptions.unshift(['',t('Use {provider} chat settings',{provider})]);
   if(!modelOptions.length) modelOptions.push(['',t('No models loaded')]);
   if(s.selectedModel && !modelOptions.some(([id])=>id===s.selectedModel)) modelOptions.unshift([s.selectedModel,t('{model} · unavailable',{model:s.selectedModel})]);
   setOptions($('answer-model'),modelOptions,s.selectedModel || '');
@@ -574,7 +577,7 @@ function renderSettings(s, busy) {
   const selected=s.models.find(m=>m.model===s.selectedModel);
   const efforts=s.reasoningEfforts;
   const effortOptions=efforts.map(e=>[e.reasoningEffort,reasoningEffortLabel(t, e)]);
-  if (target && id === 'codex' && !s.selectedModel) effortOptions.unshift(['',t('Use {provider} chat settings',{provider})]);
+  if (target && s.canInheritModel && id === 'codex' && !s.selectedModel) effortOptions.unshift(['',t('Use {provider} chat settings',{provider})]);
   setOptions($('answer-effort'),effortOptions,s.selectedEffort);
   $('answer-effort').disabled=busy || s.connecting || !efforts.length;
   $('answer-effort-row').hidden=(Boolean(api) || antigravity) && !efforts.length;
@@ -584,7 +587,7 @@ function renderSettings(s, busy) {
   $('answer-speed-row').hidden=(Boolean(api) || antigravity) && !tiers.length;
   $('model-description').textContent=claude ? selected?.description || '' : '';
   $('model-description').hidden=!$('model-description').textContent;
-  $('model-help').textContent=t(api ? 'Models are loaded from the API server.' : target ? 'The model choice applies to this {provider} chat.' : claude ? 'Models and options come from your Claude Code CLI.' : antigravity ? 'Models come from your Antigravity CLI profile.' : 'Models come from your Codex CLI, including entries hidden in its default picker.',{provider});
+  $('model-help').textContent=t(api ? 'Models are loaded from the API server.' : target ? 'The model choice applies to this {provider} chat.' : claude ? 'Models and options come from your Claude Code CLI.' : antigravity ? 'Models come from your Antigravity CLI profile.' : 'Codex CLI lists the models available to your account.',{provider});
   const audioLocked = busy || s.listening || s.audioBusy;
   const sourceControls = [$('microphone'), $('audio-source'), $('refresh-apps')];
   for (const control of sourceControls) control.disabled = audioLocked;

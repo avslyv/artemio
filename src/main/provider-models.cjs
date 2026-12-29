@@ -43,7 +43,7 @@ function createProviderModels(parts) {
   const providersState = parts.providers.state;
   const answersState = parts.answers.state;
 
-  function answerSettings(session = parts.sessions.active()) {
+  function preferredSettings(session) {
     const provider = linkedChatProvider(session);
     if (!provider) {
       const saved = session?.apiSelection;
@@ -59,6 +59,24 @@ function createProviderModels(parts) {
       return { ...selection, selectedEffort: '' };
     }
     return selection;
+  }
+
+  // A quota change can be temporary. Keep the saved provider and chat choices intact.
+  function answerSettings(session = parts.sessions.active()) {
+    const { selectedProvider, codexConnection, models } = providersState;
+    if (selectedProvider !== 'codex' || !codexConnection) return preferredSettings(session);
+    const preferred = codexConnection.temporarySettings?.get(session?.codexTarget ? session : codexConnection)
+      || preferredSettings(session);
+    if (!preferred.selectedModel && session?.codexTarget && canInheritModel(session)) return preferred;
+    const model = modelById(preferred.selectedModel) || models.find(m => m.isDefault) || models[0];
+    return model ? selectionForModel(preferred, { model: model.model })
+      : { selectedModel: '', selectedEffort: '', selectedServiceTier: 'default' };
+  }
+
+  function canInheritModel(session) {
+    const target = session?.codexTarget;
+    if (!target || !providersState.codexConnection) return true;
+    return !providersState.codexConnection.restricted && (!target.model || !!modelById(target.model));
   }
 
   function modelById(id) {
@@ -90,6 +108,7 @@ function createProviderModels(parts) {
     const provider = linkedChatProvider(session);
     const key = `${provider}ModelSettings`;
     if (provider && payload.model === '') {
+      if (!canInheritModel(session)) throw new Error('The selected model is unavailable. Reconnect to reload the model list.');
       delete session[key];
       return;
     }
@@ -107,6 +126,12 @@ function createProviderModels(parts) {
       return;
     }
     const next = selectionForModel(selection, payload);
+    const { codexConnection } = providersState;
+    if (providersState.selectedProvider === 'codex' && codexConnection?.restricted) {
+      codexConnection.temporarySettings ??= new WeakMap();
+      codexConnection.temporarySettings.set(provider ? session : codexConnection, next);
+      return;
+    }
     if (provider) {
       session[key] = next;
       return;
@@ -127,7 +152,7 @@ function createProviderModels(parts) {
     },
   };
 
-  return { answerSettings, reasoningEfforts, actions };
+  return { answerSettings, canInheritModel, reasoningEfforts, actions };
 }
 
 module.exports = { createProviderModels, normalizeServiceTier, normalizeEffort, smartEffort, briefEffort, quickModel };

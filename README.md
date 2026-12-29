@@ -312,6 +312,8 @@ The default build uses a personal signing identity. See [release configuration](
 
 Click the connection status at the bottom of the dashboard or chat to see the active profile, account and model. For Codex and Claude Code subscriptions, the popover shows the remaining percentage and reset time for each limit the CLI reports. Select **Connection settings…** at the bottom to manage the connection.
 
+Artёmio refreshes the model list when you open the picker and when Codex reports a quota change. If Codex switches your account to **Luna Reserve**, only that model appears. Once Codex confirms that regular access has returned, Artёmio restores your previous model if it is still available.
+
 Open **Dashboard → Settings → Account** or choose **Connection settings…** from the provider menu. Choose from all ten providers there. API settings save automatically. Click **Connect** to apply them and choose a model. To use a model that an API server omits from its list, enter the exact model ID in the connection settings.
 
 | Provider | Setup |

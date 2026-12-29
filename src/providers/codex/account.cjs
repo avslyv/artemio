@@ -1,6 +1,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { UiError } = require('../../shared/errors.cjs');
+const { codexLimits } = require('../usage-limits.cjs');
 
 async function readDictationAccess(rpc, refreshToken) {
   const { authToken } = await rpc.request('getAuthStatus', { refreshToken, includeToken: true });
@@ -64,23 +65,62 @@ async function loadCodexAccount(rpc, home) {
   checkSession(account);
   const { config } = await rpc.request('config/read', { includeLayers: false });
   const threadConfig = conversationConfig(config.mcp_servers);
-  const models = await listCodexModels(rpc);
-  const modelWindows = await catalogWindows(home, config);
   const { type, email, planType } = account.account || {};
+  const chatgpt = type === 'chatgpt' && (!config.model_provider || config.model_provider === 'openai');
+  const catalog = await readCodexCatalog(rpc, { chatgpt });
+  const { models, restricted } = catalog;
+  const modelWindows = await catalogWindows(home, config);
   return {
-    connection: { models, auth: type || 'configured provider', account: { type, email, planType } },
+    connection: { models, restricted, chatgpt, auth: type || 'configured provider', account: { type, email, planType } },
+    catalog,
     threadConfig,
     modelWindows,
     configuredWindow: config.model_context_window,
     defaultModel: config.model || models.find(model => model.isDefault)?.model,
   };
 }
-async function listCodexModels(rpc) {
+
+// A sparse or failed read cannot establish recovery. Percentages can be rounded,
+// and reaching the included quota may still leave the account with credits.
+function quotaModels(usage, previous) {
+  const banner = usage?.rateLimitUpsell;
+  const limits = usage?.rateLimits;
+  if (banner?.banner_type === 'luna_reserve') return ['gpt-reserve'];
+  const alternatives = banner?.fallback_model_slugs;
+  if (Array.isArray(alternatives) && alternatives.length) {
+    return [...new Set(alternatives.filter(id => typeof id === 'string' && id !== banner.blocked_model_slug))];
+  }
+  if (usage?.ordinaryUsageAllowed == null) return previous;
+  const credits = limits?.credits;
+  if (!usage.ordinaryUsageAllowed && !credits?.unlimited && !credits?.hasCredits) return [];
+  if (banner || limits?.spendControlReached || limits?.rateLimitReachedType) return previous;
+}
+
+async function readCodexCatalog(rpc, { chatgpt, allowed, entries: cached }) {
+  const [entries, usage] = await Promise.all([
+    cached ? listCodexModels(rpc, 5000).catch(() => cached) : listCodexModels(rpc),
+    chatgpt && rpc.request('account/rateLimits/read', {
+      supportsLunaReserve: true, excludeResetCreditDetails: true,
+    }, 8000).catch(() => null),
+  ]);
+  const ids = quotaModels(usage, allowed);
+  // Reserve uses a separate quota and wire ID, even when ordinary Luna is in the catalog.
+  const visible = entries.filter(m => m.model && !m.disabled &&
+    (!m.hidden || (m.model === 'gpt-reserve' && ids?.includes(m.model))));
+  const choices = ids ? ids.map(id => visible.find(m => m.model === id)).filter(Boolean) : visible;
+  const models = choices.map(m => m.model === 'gpt-reserve'
+    ? { ...m, displayName: 'Luna Reserve', hidden: false, isDefault: choices.length === 1 }
+    : m);
+  const restricted = !!ids || (models.length === 1 && models[0].model === 'gpt-reserve');
+  return { chatgpt, entries, models, allowed: ids, restricted, limits: usage ? codexLimits(usage) : null };
+}
+
+async function listCodexModels(rpc, timeout) {
   const models = [];
   const cursors = new Set();
   let cursor = null;
   do {
-    const page = await rpc.request('model/list', { cursor, limit: 50, includeHidden: true });
+    const page = await rpc.request('model/list', { cursor, limit: 50, includeHidden: true }, timeout);
     models.push(...page.data);
     cursor = page.nextCursor;
     if (cursor && cursors.has(cursor)) throw new Error('Codex returned an incomplete model list. Reconnect to try again.');
@@ -89,4 +129,4 @@ async function listCodexModels(rpc) {
   return models;
 }
 
-module.exports = { loadCodexAccount, listCodexModels, readDictationAccess };
+module.exports = { loadCodexAccount, listCodexModels, readCodexCatalog, readDictationAccess };

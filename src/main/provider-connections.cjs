@@ -1,4 +1,5 @@
 const { Menu, dialog, shell, safeStorage } = require('electron');
+const { isDeepStrictEqual } = require('node:util');
 const fs = require('node:fs/promises');
 const { ApiConnections } = require('./api-connections.cjs');
 const path = require('node:path');
@@ -87,10 +88,17 @@ function createProviders(environment, parts) {
     catch { presentationState.problem = 'Could not load API connection settings.'; }
   }
 
+  let modelTimer;
   function initializeProvider(session) {
     const savedProvider = chatProvider(session);
     if (savedProvider && savedProvider !== providersState.selectedProvider) restoreProviderSelection(savedProvider);
     providersState.codex = new ProviderClient(path.join(dataDir, 'workspace'));
+    // Other Codex clients can spend or regain quota without notifying this process.
+    modelTimer = setInterval(() => {
+      if (!providersState.codexConnection?.chatgpt || lifecycleState.quitting) return;
+      if (windowsState.win?.isVisible() || windowsState.dashboard?.isVisible()) void refreshCodexModels();
+    }, 60_000);
+    modelTimer.unref();
   }
 
   function refreshOnDashboardFocus() {
@@ -100,12 +108,14 @@ function createProviders(environment, parts) {
       void connect(pending.profile);
       return;
     }
+    void refreshCodexModels();
     void refreshCodexProfiles();
     if (providersState.selectedProvider === 'claude') void refreshClaudeProfiles();
     if (providersState.selectedProvider === 'antigravity') void refreshAntigravityProfiles();
   }
 
   function disconnectProvider() {
+    clearInterval(modelTimer);
     if (terminalLogin) closeTerminalLogin(terminalLogin);
     return providersState.codex?.disconnect();
   }
@@ -199,12 +209,13 @@ function createProviders(environment, parts) {
         const {profile, result} = connection;
         providersState.models = result.models;
         if (provider==='codex') {
-          providersState.codexConnection={profile,launch:result.launch};
+          const { launch, restricted, chatgpt } = result;
+          providersState.codexConnection = { profile, launch, restricted, chatgpt, checkedAt: Date.now() };
           await chats.refreshCodexChatModel(parts.sessions.active());
           if (lifecycleState.quitting) return;
         } else if (provider === 'claude') providersState.connectedClaudeHome=profile;
         else if (provider === 'antigravity') providersState.connectedAntigravityHome=profile;
-        if (!providersState.models.some(m => m.model === providersState.selectedModel)) {
+        if (!result.restricted && !providersState.models.some(m => m.model === providersState.selectedModel)) {
           const previousAlias=providersState.selectedProvider==='claude' && ['fable','opus','sonnet','haiku'].includes(providersState.selectedModel);
           const equivalent=previousAlias && providersState.models.find(m=>m.model.startsWith(`claude-${providersState.selectedModel}-`));
           const manualModel = isDirectProvider(provider) && apiConnections.settings(provider).manualModel;
@@ -214,8 +225,10 @@ function createProviders(environment, parts) {
           providersState.selectedModel=equivalent?.model || manualModel || geminiDefault || providersState.models.find(m=>m.isDefault)?.model || providersState.models[0]?.model;
         }
         const model = providersState.models.find(m => m.model === providersState.selectedModel);
-        providersState.selectedServiceTier=normalizeServiceTier(model,providersState.selectedServiceTier);
-        providersState.selectedEffort=normalizeEffort(model,providersState.selectedEffort);
+        if (!result.restricted) {
+          providersState.selectedServiceTier=normalizeServiceTier(model,providersState.selectedServiceTier);
+          providersState.selectedEffort=normalizeEffort(model,providersState.selectedEffort);
+        }
         if (!isDirectProvider(provider) && !settingsState.preferences.connectedProviders.includes(provider)) {
           settingsState.preferences.connectedProviders.push(provider);
         }
@@ -273,6 +286,45 @@ function createProviders(environment, parts) {
     if (provider === 'antigravity') return providersState.connectedAntigravityHome;
   }
 
+  function refreshStaleCodexModels() {
+    const connection = providersState.codexConnection;
+    if (!connection || providersState.selectedProvider !== 'codex') return;
+    if (connection.pending) return connection.pending;
+    if (!providersState.models.length || Date.now() - connection.checkedAt >= 60_000) return refreshCodexModels();
+  }
+
+  function refreshCodexModels(invalidated = false) {
+    const { codex, codexConnection: connection, selectedProvider, connected } = providersState;
+    if (selectedProvider !== 'codex' || !connected || !connection || lifecycleState.quitting) return;
+    // Share reads across windows. A notification during a read needs a newer snapshot.
+    if (connection.pending) {
+      if (invalidated) connection.invalidated = true;
+      return connection.pending;
+    }
+    connection.pending = (async () => {
+      let catalog;
+      do {
+        connection.invalidated = false;
+        try { catalog = await codex.refreshCodexModels(); }
+        catch { catalog = null; }
+        if (connection !== providersState.codexConnection || !providersState.connected || lifecycleState.quitting) return [];
+      } while (connection.invalidated);
+      if (!catalog) return null;
+      const { models: entries, restricted, limits } = catalog;
+      connection.checkedAt = Date.now();
+      if (restricted !== connection.restricted || !isDeepStrictEqual(entries, providersState.models)) {
+        const previous = models.answerSettings().selectedModel;
+        providersState.models = entries;
+        connection.restricted = restricted;
+        if (!restricted) delete connection.temporarySettings;
+        if (models.answerSettings().selectedModel !== previous) parts.tracker.reset();
+        parts.presentation.update();
+      }
+      return limits;
+    })().finally(() => { delete connection.pending; });
+    return connection.pending;
+  }
+
   // The panel and dashboard can request the same limits concurrently. A reconnect
   // replaces the account object even when the profile folder stays the same.
   let pendingLimits;
@@ -283,6 +335,7 @@ function createProviders(environment, parts) {
     if (!(selectedProvider === 'codex' && auth === 'chatgpt') &&
         !(selectedProvider === 'claude' && ['oauth', 'claude.ai'].includes(auth))) return [];
     try {
+      if (selectedProvider === 'codex' && providersState.codexConnection?.chatgpt) return await refreshCodexModels();
       if (pendingLimits?.account !== account) pendingLimits = { account, request: codex.readUsageLimits() };
       const limits = await pendingLimits.request;
       return providersState.connected && account === providersState.account ? limits : [];
@@ -426,6 +479,7 @@ function createProviders(environment, parts) {
     ...chats.actions,
     ...models.actions,
     'usage-limits': readUsageLimits,
+    'refresh-codex-models': () => refreshCodexModels(),
     'connect': async () => { checkProfileChange(); await connect(); return parts.presentation.snapshot(); },
     'save-api-settings': async ({ provider, baseURL, manualModel, apiKey }) => {
       // The user may already be viewing a different provider when autosave fires.
@@ -501,7 +555,8 @@ function createProviders(environment, parts) {
 
   return {
     loadApiSettings, initializeProvider, refreshOnDashboardFocus, disconnectProvider, usePreviewConnection,
-    connect, answerSettings: models.answerSettings, pinnedCodexHome, profileChoice, profileSnapshot, apiConnections, configuredProviderIds,
+    connect, refreshCodexModels, refreshStaleCodexModels, answerSettings: models.answerSettings, canInheritModel: models.canInheritModel,
+    pinnedCodexHome, profileChoice, profileSnapshot, apiConnections, configuredProviderIds,
     reasoningEfforts: models.reasoningEfforts, pinnedClaudeHome, defaultClaudeHome, connectionStatus, profileChangeLocked,
     reconnectForChat, refreshCodexProfiles, refreshClaudeProfiles, providerLabel, smartEffort,
     refreshAntigravityProfiles, connectedProfileHome, pinnedProfileHome,
