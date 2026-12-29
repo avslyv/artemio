@@ -48,7 +48,21 @@ check-python:
 #                 Development and builds                  #
 ###########################################################
 
-.PHONY: dev dev-ui build-native build build-app dmg install run
+.PHONY: pr dev dev-ui build-native build build-app dmg install run
+
+# Make treats the number in "make pr 123" as another goal. Consume only a
+# validated number here so a typo cannot run a second target such as "install".
+ifneq ($(filter pr,$(MAKECMDGOALS)),)
+pr_args := $(strip $(MAKECMDGOALS) $(PR))
+ifeq ($(shell printf '%s\n' '$(subst ','"'"',$(pr_args))' | grep -E '^pr [1-9][0-9]*$$'),)
+$(error Usage: make pr 123)
+endif
+export PR := $(word 2,$(pr_args))
+$(PR): ; @:
+endif
+
+pr: ## Create or reuse a PR worktree tracking the author's branch (make pr 123).
+	@$(NODE) scripts/pr-worktree.cjs
 
 dev: check-python build-native ## Run Electron from source with separate development data.
 	ARTEMIO_DATA_DIR="$(CURDIR)/.build/dev" $(NPM) start
