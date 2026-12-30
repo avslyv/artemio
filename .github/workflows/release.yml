@@ -315,14 +315,12 @@ jobs:
         run: |
           set -euo pipefail
           repo="repos/$GITHUB_REPOSITORY"
-          releases() {
-            gh api --paginate "$repo/releases?per_page=100" | jq --arg tag "$TAG" '.[] | select(.tag_name == $tag)'
-          }
           # Bind retries to this run and these exact builds, even if the notes are edited.
           checksum=$(sha256sum SHA256SUMS)
           marker="<!-- artemio:upload $GITHUB_RUN_ID $COMMIT ${checksum%% *} -->"
-          existing=$(releases)
-          if [[ -z "$existing" && "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+          candidates=$(gh api --paginate "$repo/releases?per_page=100" |
+            jq --arg tag "$TAG" '.[] | select(.tag_name == $tag)')
+          if [[ -z "$candidates" && "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             # A retry may find a tag from an earlier attempt. Never move or delete it.
             ref="refs/tags/$TAG"
             exists=$(gh api "$repo/git/matching-refs/tags/$TAG" | jq --arg ref "$ref" 'any(.[]; .ref == $ref)')
@@ -334,7 +332,7 @@ jobs:
             echo "::error::$TAG is missing or points to a different commit"
             exit 1
           fi
-          if [[ -z "$existing" ]]; then
+          if [[ -z "$candidates" ]]; then
             # Insert GitHub's generated Markdown before the banner, preserving multiline notes verbatim.
             notes="$RUNNER_TEMP/release-notes.md"
             gh api --method POST "$repo/releases/generate-notes" -f tag_name="$TAG" |
@@ -348,23 +346,29 @@ jobs:
                   $parts[0] + . + $parts[1]
                 end' > "$notes"
             printf '\n%s\n' "$marker" >> "$notes"
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
-              --title "Artёmio $TAG" --notes-file "$notes"
-            existing=$(releases)
+            # The list can lag behind creation. Pin the draft returned by the POST.
+            candidates=$(gh api --method POST "$repo/releases" -f tag_name="$TAG" \
+              -f target_commitish="$COMMIT" -f name="Artёmio $TAG" -F draft=true -F body=@"$notes")
           fi
-          id=$(jq -ers --arg marker "$marker" '
-            if length == 1 and (.[0] | .draft == true and .author.login == "github-actions[bot]" and
-                (.body | contains($marker))) then .[0].id
-            else error("Expected a single draft from this run with matching builds. Review Releases.") end
-          ' <<< "$existing")
+          id=$(jq -ers --arg tag "$TAG" --arg marker "$marker" '
+            if length != 1 then error("Expected one release for \($tag), found \(length). Review Releases.")
+            else .[0] end |
+            if .tag_name != $tag or .draft != true or .author.login != "github-actions[bot]" or (.id | type) != "number"
+            then error("Expected a GitHub Actions draft for \($tag). Review Releases.")
+            elif ((.body // "") | contains($marker) | not)
+            then error("Draft does not match this run and its builds. Review Releases.")
+            else .id end
+          ' <<< "$candidates")
+          jq -r '.html_url' <<< "$candidates"
 
           # Check every existing asset before writing. Never replace a completed upload.
           expected=$({ cat SHA256SUMS; echo "$checksum"; } |
             jq -Rn '[inputs | split("  ") | {key: .[1], value: ("sha256:" + .[0])}] | from_entries')
           draft() {
             gh api "$repo/releases/$id" |
-              jq -e --arg tag "$TAG" --arg marker "$marker" --argjson expected "$expected" '
-                if .draft != true or .tag_name != $tag or (.body | contains($marker) | not)
+              jq -e --argjson id "$id" --arg tag "$TAG" --arg marker "$marker" --argjson expected "$expected" '
+                if .id != $id or .draft != true or .tag_name != $tag or .author.login != "github-actions[bot]" or
+                  ((.body // "") | contains($marker) | not)
                 then error("Draft changed during upload")
                 elif all(.assets[]; $expected[.name] != null and
                   ((.state == "uploaded" and .digest == $expected[.name]) or
