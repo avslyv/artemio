@@ -39,6 +39,7 @@ test('Debian package carries its maintainer, licence, source and component notic
   const file = join(extracted, 'usr/share/doc', APP_ID, 'copyright');
   assert.ok((await fs.lstat(file)).isFile());
   const text = await fs.readFile(file, 'utf8');
+  assert.ok(text.includes(await fs.readFile(join(root, 'NOTICE.md'), 'utf8')));
   assert.ok(text.includes(await fs.readFile(join(root, 'LICENSE'), 'utf8')));
   assert.match(text, /Electron licence/);
   assert.match(text, /Artёmio third-party notices/);

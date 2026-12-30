@@ -49,6 +49,7 @@ test('each target carries component, icon and runtime notices separately from pr
       assert.ok(archive.readFile(video)?.equals(await fs.readFile(join(root, video))), video);
     }
     for (const file of ['package.json', 'package-lock.json', 'requirements.lock', 'Makefile', 'LICENSE',
+      'NOTICE.md', 'LICENSING_FAQ.md', 'THIRD_PARTY_NOTICES.md',
       '.github/workflows/test.yml', '.github/workflows/release.yml', 'docs/release-notes.md',
       'assets/artemio.png', 'assets/artemio.icns', 'assets/artemio.ico',
       'scripts/build.cjs', 'scripts/build-linux.cjs', 'scripts/build-windows.cjs', 'scripts/package-source.cjs',
@@ -67,7 +68,7 @@ test('each target carries component, icon and runtime notices separately from pr
     for (const { entryName } of archive.getEntries()) {
       assert.doesNotMatch(entryName, /(^|\/)(?:\.env|\.venv|\.build|\.git\/|__pycache__|node_modules|runtime\.json)|\.(?:pem|pfx|key|p12|pyc)$/i);
     }
-    for (const file of ['LICENSE', 'COPYRIGHT.md', 'THIRD_PARTY_NOTICES.md', extension + '/NOTICE.txt']) {
+    for (const file of ['LICENSE', 'NOTICE.md', 'THIRD_PARTY_NOTICES.md', extension + '/NOTICE.txt']) {
       assert.deepEqual(await fs.readFile(join(buildPath, file)), await fs.readFile(join(root, file)));
     }
     assert.equal(await fs.readFile(join(stage, 'LICENSE'), 'utf8'), 'Electron');
@@ -143,7 +144,7 @@ test('Artёmio identifies the same author and copyright holder across distributi
   const { author } = require('../package.json');
   assert.equal(author, 'Artem Vasilyev');
   const root = join(__dirname, '..');
-  for (const file of ['LICENSE', 'COPYRIGHT.md', 'src/renderer/browser-extension/NOTICE.txt']) {
+  for (const file of ['NOTICE.md', 'src/renderer/browser-extension/NOTICE.txt']) {
     const notice = await fs.readFile(join(root, file), 'utf8');
     const byline = notice.split('\n').find(line => /author and copyright holder/i.test(line));
     assert.ok(byline?.includes(author), file);
@@ -157,11 +158,14 @@ test('Artёmio selects AGPL version 3 only and keeps the GNU text intact', async
   const manifest = require('../package.json');
   const lock = require('../package-lock.json').packages[''];
   assert.equal(manifest.license, 'AGPL-3.0-only');
-  const text = await fs.readFile(join(__dirname, '..', 'LICENSE'));
-  const gnu = await fs.readFile(join(__dirname, '..', 'src/renderer/browser-extension/LICENSE'));
-  const credit = text.subarray(0, text.length - gnu.length).toString();
-  assert.match(credit, /^SPDX-License-Identifier: AGPL-3\.0-only$/m);
-  assert.deepEqual(text.subarray(-gnu.length), gnu);
+  const root = join(__dirname, '..');
+  // GitHub's Licensee treats files like LICENSE_FAQ.md and COPYRIGHT.md as additional licenses.
+  const candidates = (await fs.readdir(root)).filter(name => /^(?:licen[cs]e|copying|copyright)(?:[._-]|$)/i.test(name));
+  assert.deepEqual(candidates, ['LICENSE']);
+  const notice = await fs.readFile(join(root, 'NOTICE.md'), 'utf8');
+  assert.match(notice, /^SPDX-License-Identifier: AGPL-3\.0-only$/m);
+  const gnu = await fs.readFile(join(root, 'src/renderer/browser-extension/LICENSE'));
+  assert.deepEqual(await fs.readFile(join(root, 'LICENSE')), gnu);
   assert.equal(createHash('sha256').update(gnu).digest('hex'),
     '0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0');
   assert.equal(lock.license, manifest.license);

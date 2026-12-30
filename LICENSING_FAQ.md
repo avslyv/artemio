@@ -1,6 +1,6 @@
 # Artёmio licensing FAQ
 
-Artem Vasilyev licenses the [original Artёmio materials](COPYRIGHT.md) under the [GNU Affero General Public License, version 3 only](LICENSE). The licence text governs. See [third-party notices](THIRD_PARTY_NOTICES.md) for exceptions.
+Artem Vasilyev licenses the [original Artёmio materials](NOTICE.md) under the [GNU Affero General Public License, version 3 only](LICENSE). The licence text governs. See [third-party notices](THIRD_PARTY_NOTICES.md) for exceptions.
 
 ### Why does the GNU file mention later versions?
 

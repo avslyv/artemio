@@ -43,7 +43,7 @@ async function writeCopyright(directory, app) {
   const docs = path.join(directory, 'usr/share/doc', APP_ID);
   const bundled = path.join(app, 'resources/app');
   const documents = [
-    'COPYRIGHT.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses/NOTICE.md',
+    'NOTICE.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses/NOTICE.md',
     'src/renderer/panel/diagram-icons.LICENSE.txt', 'src/renderer/browser-extension/NOTICE.txt',
   ];
   const sections = [

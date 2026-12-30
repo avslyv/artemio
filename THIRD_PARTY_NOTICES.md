@@ -1,6 +1,6 @@
 # Artёmio third-party notices
 
-The [Artёmio licence](LICENSE) covers the original materials described in [COPYRIGHT.md](COPYRIGHT.md). Third-party works retain their own licences. Preserve the notices for the components you distribute, including any notices embedded in the files.
+The [Artёmio licence](LICENSE) covers the original materials described in [NOTICE.md](NOTICE.md). Third-party works retain their own licences. Preserve the notices for the components you distribute, including any notices embedded in the files.
 
 ## Finding the texts
 

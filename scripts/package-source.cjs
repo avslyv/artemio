@@ -10,7 +10,7 @@ const files = [
   'package.json', 'package-lock.json', 'requirements.lock', 'Makefile',
   '.github/workflows/test.yml', '.github/workflows/release.yml',
   '.gitattributes', '.gitignore', '.htmlvalidate.json', '.oxlintrc.json', '.stylelintrc.json',
-  'ruff.toml', 'stryker.config.json', 'LICENSE', 'COPYRIGHT.md', 'LICENSE_FAQ.md',
+  'ruff.toml', 'stryker.config.json', 'LICENSE', 'NOTICE.md', 'LICENSING_FAQ.md',
   'TRADEMARK_POLICY.md', 'THIRD_PARTY_NOTICES.md', 'README.md', 'README.ru.md',
   'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md',
   'docs/media/meeting.mp4', 'docs/media/system-design.mp4',

@@ -991,9 +991,9 @@ Built-in prompts live in [src/prompts](src/prompts). Edit the English Markdown f
 
 ## Licensing
 
-**Artem Vasilyev** is the author and copyright holder of the original Artёmio materials. **Artёmio** is licensed under the [GNU AGPL, version 3 only](LICENSE) (`AGPL-3.0-only`). See [copyright and scope](COPYRIGHT.md), [third-party notices](THIRD_PARTY_NOTICES.md) and [naming guidelines](TRADEMARK_POLICY.md).
+**Artem Vasilyev** is the author and copyright holder of the original Artёmio materials. **Artёmio** is licensed under the [GNU AGPL, version 3 only](LICENSE) (`AGPL-3.0-only`). See [copyright and scope](NOTICE.md), [third-party notices](THIRD_PARTY_NOTICES.md) and [naming guidelines](TRADEMARK_POLICY.md).
 
-You may fork and use Artёmio commercially under the AGPL without paying a licence fee to the copyright holder. The [licensing FAQ](LICENSE_FAQ.md) explains when to provide source code to recipients and remote users of modified versions.
+You may fork and use Artёmio commercially under the AGPL without paying a licence fee to the copyright holder. The [licensing FAQ](LICENSING_FAQ.md) explains when to provide source code to recipients and remote users of modified versions.
 
 To discuss other terms, such as distributing a closed-source derivative, contact Artem Vasilyev at [avslyv.io@gmail.com](mailto:avslyv.io@gmail.com).
 

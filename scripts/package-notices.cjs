@@ -21,7 +21,7 @@ async function copyNotices({ buildPath, platform }) {
     await cp(join(runtime, 'LICENSE'), join(destination, 'Electron-LICENSE.txt'));
     await cp(join(runtime, 'LICENSES.chromium.html'), join(destination, 'LICENSES.chromium.html'));
   }
-  for (const name of ['LICENSE', 'COPYRIGHT.md', 'THIRD_PARTY_NOTICES.md']) {
+  for (const name of ['LICENSE', 'NOTICE.md', 'THIRD_PARTY_NOTICES.md']) {
     await cp(join(root, name), join(buildPath, name));
   }
 

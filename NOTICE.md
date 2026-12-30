@@ -2,9 +2,11 @@
 
 **Author and copyright holder of the original Artёmio materials — Artem Vasilyev**
 
+SPDX-License-Identifier: AGPL-3.0-only
+
 ## Licence and scope
 
-Artem Vasilyev licenses the original materials in this repository under the [GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`), except where a file or the notices below specify different terms. The licence covers the application and native code, browser extension, prompts, translations, tests, build and installation scripts, documentation, original artwork and demonstration media.
+Artem Vasilyev licenses the original materials in this repository under the [GNU Affero General Public License, version 3 only](LICENSE), except where a file or the notices below specify different terms. The licence covers the application and native code, browser extension, prompts, translations, tests, build and installation scripts, documentation, original artwork and demonstration media.
 
 You may run, copy, modify and distribute the covered materials, including commercially, under the AGPL. The software comes without warranty to the extent permitted by law.
 
