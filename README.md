@@ -9,13 +9,13 @@
 <h1 align="center">Artёmio</h1>
 <!-- artemio:downloads -->
 <p align="center">
-  <a href="https://github.com/avslyv/artemio/releases/tag/v0.2.0"><img src="docs/media/version-en.svg" alt="Artёmio version v0.2.0"></a>
+  <a href="https://github.com/avslyv/artemio/releases/tag/v0.2.1"><img src="docs/media/version-en.svg" alt="Artёmio version v0.2.1"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/avslyv/artemio/releases/download/v0.2.0/artemio-0.2.0-darwin-arm64.dmg"><img src="docs/media/download-macos.svg" width="224" alt="Download Artёmio for macOS, Apple Silicon DMG"></a>
-  <a href="https://github.com/avslyv/artemio/releases/download/v0.2.0/artemio-0.2.0-windows-x64-setup.exe"><img src="docs/media/download-windows.svg" width="224" alt="Download Artёmio for Windows, x64 EXE installer"></a>
-  <a href="https://github.com/avslyv/artemio/releases/download/v0.2.0/artemio_0.2.0_amd64.deb"><img src="docs/media/download-linux.svg" width="224" alt="Download Artёmio for Linux, x64 DEB package"></a><br>
-  <a href="https://github.com/avslyv/artemio/releases/tag/v0.2.0">All v0.2.0 downloads, including ZIP, tar.gz and ARM64</a>
+  <a href="https://github.com/avslyv/artemio/releases/download/v0.2.1/artemio-0.2.1-darwin-arm64.dmg"><img src="docs/media/download-macos.svg" width="224" alt="Download Artёmio for macOS, Apple Silicon DMG"></a>
+  <a href="https://github.com/avslyv/artemio/releases/download/v0.2.1/artemio-0.2.1-windows-x64-setup.exe"><img src="docs/media/download-windows.svg" width="224" alt="Download Artёmio for Windows, x64 EXE installer"></a>
+  <a href="https://github.com/avslyv/artemio/releases/download/v0.2.1/artemio_0.2.1_amd64.deb"><img src="docs/media/download-linux.svg" width="224" alt="Download Artёmio for Linux, x64 DEB package"></a><br>
+  <a href="https://github.com/avslyv/artemio/releases/tag/v0.2.1">All v0.2.1 downloads, including ZIP, tar.gz and ARM64</a>
 </p>
 <!-- /artemio:downloads -->
 <p align="center">
@@ -288,7 +288,7 @@ Choose one of **19 built-in modes**, duplicate a preset or create your own instr
 
 ## Windows
 
-Run the x64 installer<!-- artemio:exe --> `artemio-0.2.0-windows-x64-setup.exe`<!-- /artemio:exe --> to install Artёmio for your Windows account and add it to the Start menu. Before reinstalling or removing Artёmio, quit it from the notification area. To run the portable build, extract the ZIP for x64 or ARM64 and open `artemio.exe` from the extracted folder. Signing depends on the [release configuration](docs/releases.md). Both formats include Electron, WASAPI capture, and the ONNX speech runtime.
+Run the x64 installer<!-- artemio:exe --> `artemio-0.2.1-windows-x64-setup.exe`<!-- /artemio:exe --> to install Artёmio for your Windows account and add it to the Start menu. Before reinstalling or removing Artёmio, quit it from the notification area. To run the portable build, extract the ZIP for x64 or ARM64 and open `artemio.exe` from the extracted folder. Signing depends on the [release configuration](docs/releases.md). Both formats include Electron, WASAPI capture, and the ONNX speech runtime.
 
 - After initial setup with default settings, Artёmio downloads GigaAM v4 to `%APPDATA%\Artёmio\models`. The installer and uninstaller leave the cache and history in your user profile. [Other speech models](#speech-model-downloads)
 - Windows 10 and 11 support the microphone and system playback from the default output. Windows 11 can also capture an individual application from **Dashboard → Settings → General settings → Audio**. If the microphone is blocked, enable access for desktop apps in Windows microphone privacy settings.
@@ -300,7 +300,7 @@ To build the Windows app, install Node.js 22.16 or newer, npm, Rust 1.89.0 via r
 
 ## Linux
 
-On Debian, Ubuntu and Mint, install the downloaded x64 package<!-- artemio:deb --> with `sudo apt install ./artemio_0.2.0_amd64.deb`<!-- /artemio:deb -->. Use the `arm64` package for 64-bit ARM. Open **Artёmio** from the application menu. On other glibc-based Linux distributions, extract the `tar.gz` for your architecture and run `./artemio` from the extracted directory. The portable build requires the usual Electron desktop libraries and the PulseAudio tools `pactl` and `parec` from your distribution.
+On Debian, Ubuntu and Mint, install the downloaded x64 package<!-- artemio:deb --> with `sudo apt install ./artemio_0.2.1_amd64.deb`<!-- /artemio:deb -->. Use the `arm64` package for 64-bit ARM. Open **Artёmio** from the application menu. On other glibc-based Linux distributions, extract the `tar.gz` for your architecture and run `./artemio` from the extracted directory. The portable build requires the usual Electron desktop libraries and the PulseAudio tools `pactl` and `parec` from your distribution.
 
 - The default GigaAM v4 download is cached in `${XDG_CONFIG_HOME:-$HOME/.config}/Artёmio/models`. [Other speech models](#speech-model-downloads)
 - The app records the selected microphone and playback from the default output using PulseAudio or the PulseAudio service in PipeWire (`pipewire-pulse`). Start a new recording after changing the default output.

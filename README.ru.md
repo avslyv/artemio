@@ -9,13 +9,13 @@
 <h1 align="center">Artёmio</h1>
 <!-- artemio:downloads -->
 <p align="center">
-  <a href="https://github.com/avslyv/artemio/releases/tag/v0.2.0"><img src="docs/media/version-ru.svg" alt="Версия Artёmio v0.2.0"></a>
+  <a href="https://github.com/avslyv/artemio/releases/tag/v0.2.1"><img src="docs/media/version-ru.svg" alt="Версия Artёmio v0.2.1"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/avslyv/artemio/releases/download/v0.2.0/artemio-0.2.0-darwin-arm64.dmg"><img src="docs/media/download-macos.svg" width="224" alt="Скачать Artёmio для macOS, DMG для Apple Silicon"></a>
-  <a href="https://github.com/avslyv/artemio/releases/download/v0.2.0/artemio-0.2.0-windows-x64-setup.exe"><img src="docs/media/download-windows.svg" width="224" alt="Скачать Artёmio для Windows, установщик EXE для x64"></a>
-  <a href="https://github.com/avslyv/artemio/releases/download/v0.2.0/artemio_0.2.0_amd64.deb"><img src="docs/media/download-linux.svg" width="224" alt="Скачать Artёmio для Linux, пакет DEB для x64"></a><br>
-  <a href="https://github.com/avslyv/artemio/releases/tag/v0.2.0">Все сборки v0.2.0, включая ZIP, tar.gz и ARM64</a>
+  <a href="https://github.com/avslyv/artemio/releases/download/v0.2.1/artemio-0.2.1-darwin-arm64.dmg"><img src="docs/media/download-macos.svg" width="224" alt="Скачать Artёmio для macOS, DMG для Apple Silicon"></a>
+  <a href="https://github.com/avslyv/artemio/releases/download/v0.2.1/artemio-0.2.1-windows-x64-setup.exe"><img src="docs/media/download-windows.svg" width="224" alt="Скачать Artёmio для Windows, установщик EXE для x64"></a>
+  <a href="https://github.com/avslyv/artemio/releases/download/v0.2.1/artemio_0.2.1_amd64.deb"><img src="docs/media/download-linux.svg" width="224" alt="Скачать Artёmio для Linux, пакет DEB для x64"></a><br>
+  <a href="https://github.com/avslyv/artemio/releases/tag/v0.2.1">Все сборки v0.2.1, включая ZIP, tar.gz и ARM64</a>
 </p>
 <!-- /artemio:downloads -->
 <p align="center">
@@ -288,7 +288,7 @@ Artёmio бесплатен. Если вы уже вошли в Codex или Cla
 
 ## Windows
 
-Запустите установщик для x64<!-- artemio:exe --> `artemio-0.2.0-windows-x64-setup.exe`<!-- /artemio:exe -->, чтобы установить Artёmio для своей учётной записи Windows и добавить его в меню «Пуск». Перед переустановкой или удалением закройте приложение через значок в области уведомлений. Для портативного запуска распакуйте ZIP для x64 или ARM64 и откройте `artemio.exe` из распакованной папки. Подпись зависит от [настроек выпуска](docs/releases-ru.md). Оба формата включают Electron, захват звука через WASAPI и среду выполнения ONNX для распознавания речи.
+Запустите установщик для x64<!-- artemio:exe --> `artemio-0.2.1-windows-x64-setup.exe`<!-- /artemio:exe -->, чтобы установить Artёmio для своей учётной записи Windows и добавить его в меню «Пуск». Перед переустановкой или удалением закройте приложение через значок в области уведомлений. Для портативного запуска распакуйте ZIP для x64 или ARM64 и откройте `artemio.exe` из распакованной папки. Подпись зависит от [настроек выпуска](docs/releases-ru.md). Оба формата включают Electron, захват звука через WASAPI и среду выполнения ONNX для распознавания речи.
 
 - После завершения мастера со стандартными настройками Artёmio скачивает GigaAM v4 в `%APPDATA%\Artёmio\models`. После переустановки или удаления программы кэш и история остаются в профиле Windows. [Другие речевые модели](#загрузка-речевых-моделей)
 - Windows 10 и 11 поддерживают запись с микрофона и системный звук с устройства вывода по умолчанию. В Windows 11 также можно выбрать звук отдельного приложения в разделе **Панель управления → Настройки → Основные → Звук**. Если доступ к микрофону заблокирован, разрешите его для классических приложений в параметрах конфиденциальности Windows.
@@ -300,7 +300,7 @@ Artёmio бесплатен. Если вы уже вошли в Codex или Cla
 
 ## Linux
 
-В Debian, Ubuntu или Mint установите скачанный пакет для x64<!-- artemio:deb --> командой `sudo apt install ./artemio_0.2.0_amd64.deb`<!-- /artemio:deb -->. Для 64-битного ARM используйте пакет `arm64`. Запустите **Artёmio** из меню приложений. В других дистрибутивах с glibc распакуйте архив `tar.gz` для своей архитектуры и запустите `./artemio` из распакованной папки. Для портативной версии нужны системные библиотеки Electron и утилиты PulseAudio `pactl` и `parec`.
+В Debian, Ubuntu или Mint установите скачанный пакет для x64<!-- artemio:deb --> командой `sudo apt install ./artemio_0.2.1_amd64.deb`<!-- /artemio:deb -->. Для 64-битного ARM используйте пакет `arm64`. Запустите **Artёmio** из меню приложений. В других дистрибутивах с glibc распакуйте архив `tar.gz` для своей архитектуры и запустите `./artemio` из распакованной папки. Для портативной версии нужны системные библиотеки Electron и утилиты PulseAudio `pactl` и `parec`.
 
 - По умолчанию Artёmio скачивает GigaAM v4 в `${XDG_CONFIG_HOME:-$HOME/.config}/Artёmio/models`. [Другие речевые модели](#загрузка-речевых-моделей)
 - Приложение записывает выбранный микрофон и звук с устройства вывода по умолчанию через PulseAudio или службу `pipewire-pulse`. После смены устройства вывода запустите запись заново.
