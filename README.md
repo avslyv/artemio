@@ -2,7 +2,12 @@
 
 <p align="center">
   <a href="https://avslyv.github.io/getartemio/"><img src="docs/media/banner-en.png" width="100%" alt="Already paying for Codex or Claude Code? Get live AI help in meetings and interviews with no extra fee for Artёmio."></a>
-  <!-- artemio:garland --><!-- /artemio:garland -->
+  <!-- artemio:garland -->
+  <br><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/garland.svg#still">
+    <img src="docs/media/garland.svg" width="100%" alt="">
+  </picture>
+  <!-- /artemio:garland -->
 </p>
 <p align="center">
   <img src="assets/artemio.png" width="108" height="108" alt="Artёmio logo">
