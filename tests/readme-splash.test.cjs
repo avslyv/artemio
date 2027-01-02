@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
-const { latestRelease, render } = require('../scripts/readme-splash.cjs');
+const { latestRelease, render, renderGarland } = require('../scripts/readme-splash.cjs');
 
 const readmes = ['README.md', 'README.ru.md'];
 const sources = Object.fromEntries(readmes.map(file => [file, readFileSync(join(__dirname, '..', file), 'utf8')]));
@@ -21,6 +21,41 @@ function release(tag) {
     })),
   };
 }
+
+test('the garland toggles below both banners and survives release updates in either state', () => {
+  const hidden = renderGarland(sources, 'false');
+  const shown = renderGarland(hidden, 'true');
+  assert.deepEqual(Object.keys(shown), readmes);
+  for (const file of readmes) {
+    const image = '<img src="docs/media/garland.svg"';
+    assert.equal(shown[file].split(image).length, 2);
+    assert.ok(shown[file].includes('srcset="docs/media/garland.svg#still"'));
+    const banner = shown[file].indexOf('docs/media/banner-');
+    assert.ok(banner >= 0 && banner < shown[file].indexOf(image));
+    assert.ok(shown[file].indexOf(image) < shown[file].indexOf('assets/artemio.png'));
+    assert.ok(!hidden[file].includes('docs/media/garland.svg'));
+    assert.equal(shown[file].replace(/<!-- artemio:garland -->[\s\S]*?<!-- \/artemio:garland -->/,
+      '<!-- artemio:garland --><!-- /artemio:garland -->'), hidden[file]);
+  }
+  assert.deepEqual(renderGarland(shown, 'true'), shown);
+  assert.deepEqual(renderGarland(shown, 'false'), hidden);
+  assert.deepEqual(renderGarland(hidden, 'false'), hidden);
+  for (const state of [hidden, shown]) {
+    const next = render(release('v1.2.3'), state);
+    for (const file of readmes) {
+      assert.equal(next[file].split('<!-- artemio:downloads -->')[0], state[file].split('<!-- artemio:downloads -->')[0]);
+    }
+  }
+});
+
+test('garland updates reject invalid choices or damaged markers', () => {
+  for (const value of ['', undefined, 'on', '0']) {
+    assert.throws(() => renderGarland(sources, value), /true or false/);
+  }
+  for (const text of ['', sources['README.ru.md'] + '<!-- artemio:garland -->']) {
+    assert.throws(() => renderGarland({ ...sources, 'README.ru.md': text }, 'true'), /exactly one/);
+  }
+});
 
 test('the published release drives both localized banners, all three buttons and install examples', () => {
   const next = release('v1.10.2');

@@ -54,6 +54,8 @@ GitHub Actions загружает файлы по одному. При врем�
 
 После замены файла можно запустить **Actions → README splash → Run workflow** или дождаться ежедневной проверки. Если изменений нет, бот пропускает коммит. Команда `node scripts/readme-splash.cjs` создаёт копии для проверки в `.build/readme-splash/`. Добавьте `--write`, чтобы обновить файлы в рабочей копии.
 
+Чтобы показать новогоднюю гирлянду под баннером в обоих README, владелец репозитория может открыть [README garland](https://github.com/avslyv/artemio/actions/workflows/readme-garland.yml), нажать **Run workflow** и выбрать `true` для ветки `main`. Чтобы скрыть гирлянду, выберите `false`. Обновления релизов сохраняют этот выбор.
+
 ## Как работает обновление
 
 ### GitHub Releases по умолчанию

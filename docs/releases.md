@@ -54,6 +54,8 @@ The bot updates both READMEs and both version banners in a single commit on the 
 
 To resync after replacing a file, use **Actions → README splash → Run workflow** or wait for the daily check. Unchanged output produces no commit. Run `node scripts/readme-splash.cjs` to preview the files under `.build/readme-splash/` or add `--write` to update the working tree.
 
+The repository owner can open [README garland](https://github.com/avslyv/artemio/actions/workflows/readme-garland.yml) and select **Run workflow** on `main`. Choose `true` to show the New Year lights below both banners or `false` to hide them. Release updates preserve this choice.
+
 ## How updates work
 
 ### GitHub Releases by default

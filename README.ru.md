@@ -2,6 +2,7 @@
 
 <p align="center">
   <a href="https://avslyv.github.io/getartemio/ru/"><img src="docs/media/banner-ru.png" width="100%" alt="Уже платите за Codex или Claude Code? Получайте подсказки ИИ на встречах и собеседованиях без доплаты за Artёmio."></a>
+  <!-- artemio:garland --><!-- /artemio:garland -->
 </p>
 <p align="center">
   <img src="assets/artemio.png" width="108" height="108" alt="Логотип Artёmio">

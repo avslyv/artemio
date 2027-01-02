@@ -1,5 +1,6 @@
 const { mkdirSync, readFileSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
+const { parseArgs } = require('node:util');
 const { repository } = require('../package.json');
 
 const repo = repository.replace(/^github:/, '');
@@ -58,6 +59,20 @@ function replaceBlock(text, name, content) {
     throw new Error(`Expected exactly one artemio:${name} block.`);
   }
   return text.slice(0, i + start.length) + content + text.slice(j);
+}
+
+function renderGarland(sources, enabled) {
+  if (enabled !== 'true' && enabled !== 'false') throw new Error('Expected --garland true or false.');
+  const content = enabled === 'true' ? [
+    '',
+    '  <br><picture>',
+    '    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/garland.svg#still">',
+    '    <img src="docs/media/garland.svg" width="100%" alt="">',
+    '  </picture>',
+    '  ',
+  ].join('\n') : '';
+  return Object.fromEntries(Object.values(readmes).map(file =>
+    [file, replaceBlock(sources[file], 'garland', content)]));
 }
 
 function updateReadme(text, language, { tag, buttons, extras }) {
@@ -182,17 +197,21 @@ function render(release, sources) {
 }
 
 async function main() {
-  const directory = process.argv[2] === '--write' ? '.' : '.build/readme-splash';
+  const { values: { write, garland } } = parseArgs({
+    options: { write: { type: 'boolean' }, garland: { type: 'string' } },
+  });
+  const directory = write ? '.' : '.build/readme-splash';
   const sources = Object.fromEntries(Object.values(readmes).map(file => [file, readFileSync(file, 'utf8')]));
-  const release = await latestRelease();
-  const output = render(release, sources);
+  const output = garland === undefined
+    ? render(await latestRelease(), sources)
+    : renderGarland(sources, garland);
   mkdirSync(join(directory, 'docs/media'), { recursive: true });
   for (const [file, contents] of Object.entries(output)) writeFileSync(join(directory, file), contents);
-  console.log(`Rendered ${release?.tag_name || 'release index'} in ${directory}`);
+  console.log(`Updated ${Object.keys(output).join(', ')} in ${directory}`);
 }
 
 if (require.main === module) {
   main().catch(error => { console.error(error.message); process.exitCode = 1; });
 }
 
-module.exports = { latestRelease, render };
+module.exports = { latestRelease, render, renderGarland };

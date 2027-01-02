@@ -1,0 +1,59 @@
+name: README garland
+run-name: ${{ inputs.enabled == 'true' && 'Show' || 'Hide' }} the New Year garland
+
+on:
+  workflow_dispatch:
+    inputs:
+      enabled:
+        description: Show the garland below both README banners
+        type: choice
+        required: true
+        options: ['true', 'false']
+
+permissions:
+  contents: read
+
+jobs:
+  toggle:
+    if: >-
+      github.repository == 'avslyv/artemio' && github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner
+    # Serialize edits with release updates, which also write both READMEs.
+    concurrency: readme-splash
+    environment:
+      name: readme-publish
+      deployment: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate as artemio-bot
+        id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.app.outputs.token }}
+          ref: refs/heads/main
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /scripts/readme-splash.cjs
+            /README.md
+            /README.ru.md
+            /docs/media/garland.svg
+      - name: Update both READMEs
+        env:
+          ENABLED: ${{ inputs.enabled }}
+        run: |
+          set -euo pipefail
+          if [[ "$ENABLED" == true ]]; then test -s docs/media/garland.svg; fi
+          node scripts/readme-splash.cjs --write --garland "$ENABLED"
+          files=(README.md README.ru.md)
+          if git diff --quiet -- "${files[@]}"; then exit 0; fi
+          git config user.name 'artemio-bot[bot]'
+          git config user.email '376306753+artemio-bot[bot]@users.noreply.github.com'
+          git commit -m "docs: set README garland to $ENABLED" -- "${files[@]}"
+          git push origin HEAD:refs/heads/main
